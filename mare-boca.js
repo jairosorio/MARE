@@ -6,9 +6,12 @@
   'use strict';
   /* Boca en la foto, en píxeles: comisuras (x1,y1) y (x2,y2), yc línea de los labios en el centro,
      yb borde de la barbilla, aj medio ancho de la mandíbula, cuello zona bajo la barbilla que se estira. */
-  const P = { x1: 371, y1: 258, x2: 449, y2: 252, yc: 258, yb: 321, aj: 46, cuello: 18 };
+  const POSES = [
+    { foto: /peter\/cintura\.webp/, x1: 371, y1: 258, x2: 449, y2: 252, yc: 258, yb: 321, aj: 46, cuello: 18, dientes: true },
+    /* saludo con la mano: ya sonríe mostrando los dientes de arriba; al hablar se abre por debajo de ellos */
+    { foto: /peter\/saludo-sin-mano\.webp/, x1: 366, y1: 253, x2: 446, y2: 248, yc: 264, yb: 322, aj: 46, cuello: 18, dientes: false }
+  ];
   const MAX = 12.5;
-  const FOTO = /peter\/cintura\.webp/;
   const VOCAL = { a: 1, 'á': 1, o: 0.85, 'ó': 0.85, e: 0.75, 'é': 0.75, i: 0.45, 'í': 0.45, u: 0.4, 'ú': 0.4, 'ü': 0.4, y: 0.4 };
 
   function plan(texto, rate) {
@@ -83,19 +86,29 @@
   }
 
   function iniciar() {
-    const head = document.getElementById('head'), img = head && head.querySelector('.base');
-    if (!img) return;
+    const head = document.getElementById('head'), base = head && head.querySelector('.base');
+    if (!base) return;
+    /* capa del saludo: la foto sin la mano y la mano aparte, que se mueve desde la muñeca */
+    const capa = document.createElement('div');
+    capa.className = 'saluda';
+    capa.setAttribute('aria-hidden', 'true');
+    capa.innerHTML = '<img class="cuerpo" alt="" src="peter/saludo-sin-mano.webp"><img class="mano" alt="" src="peter/saludo-mano.png">';
+    base.insertAdjacentElement('afterend', capa);
+    const cuerpo = capa.querySelector('.cuerpo');
     const canvas = document.createElement('canvas');
     canvas.className = 'boca';
     canvas.setAttribute('aria-hidden', 'true');
-    img.insertAdjacentElement('afterend', canvas);
+    capa.insertAdjacentElement('afterend', canvas);
+    let img = base;
     const ctx = canvas.getContext('2d'), tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
     let pl = null, inicio = 0, desfase = 0, abre = 0, raf = 0, sucio = false, activo = null, arranque = 0, fin = 0, seguir = () => false;
 
     const limpiar = () => { if (sucio) { ctx.clearRect(0, 0, canvas.width, canvas.height); sucio = false; } };
     const dibujar = v => {
       limpiar();
-      if (!FOTO.test(img.currentSrc || img.src) || !img.complete || !img.naturalWidth || v < 0.02) return;
+      img = capa.classList.contains('on') ? cuerpo : base;
+      const src = img.currentSrc || img.src, P = POSES.find(p => p.foto.test(src));
+      if (!P || !img.complete || !img.naturalWidth || v < 0.02) return;
       const k = img.naturalWidth / 800;
       const x1 = P.x1 * k, x2 = P.x2 * k, a = (x2 - x1) / 2, xm = (x1 + x2) / 2;
       const aj = Math.max(P.aj * k, a + 2 * k), izq = Math.floor(xm - aj), w = Math.ceil(2 * aj);
@@ -122,7 +135,7 @@
       for (let i = 1; i <= cols; i++) tctx.lineTo(i * paso, corte[i] - borde(i));
       for (let i = cols; i >= 0; i--) tctx.lineTo(i * paso, corte[i] + labio[i] + borde(i));
       tctx.closePath(); tctx.fill();
-      dientes(tctx, cols, paso, corte, labio, izq, xm, a, k);
+      if (P.dientes) dientes(tctx, cols, paso, corte, labio, izq, xm, a, k); else tctx.beginPath();
       /* labio de abajo y barbilla bajan; debajo de la barbilla se estira hasta el cuello */
       const B = yb - arriba;
       for (let i = 0; i < cols; i++) {
@@ -177,7 +190,20 @@
       empezar();
       fin = setTimeout(parar, pl.duracion + 50);
     };
-    window.mareBoca = { hablar, simular, parar, mostrar: v => dibujar(v) };
+    /* Saludo: Peter levanta la mano y la mueve mientras dice el saludo; al terminar vuelve a la foto normal. */
+    let vigia = 0;
+    const scr = document.getElementById('screen');
+    const finSaludo = () => { clearInterval(vigia); capa.classList.remove('on'); head.classList.remove('saludando'); };
+    const saludar = () => {
+      clearInterval(vigia);
+      capa.classList.add('on'); head.classList.add('saludando');
+      const t0 = Date.now();
+      vigia = setInterval(() => {
+        const t = Date.now() - t0;
+        if (t > 9000 || (t > 1200 && !(scr && scr.classList.contains('talking')))) finSaludo();
+      }, 200);
+    };
+    window.mareBoca = { hablar, simular, parar, saludar, finSaludo, mostrar: v => dibujar(v) };
   }
 
   /* Tamaño fijo de Peter: se guarda la altura más grande del espacio de la foto (para este ancho de
@@ -200,6 +226,14 @@
   const css = document.createElement('style');
   css.textContent = `
 .head canvas.boca{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.head .saluda{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none}
+.head .saluda.on{opacity:1}
+.head .saluda img{position:absolute;display:block;max-width:none}
+.head .saluda .cuerpo{inset:0;width:100%;height:100%}
+.head .saluda .mano{left:6.25%;top:19.5%;width:25.25%;height:27.1%;transform-origin:28.2% 94.1%;animation:mbOla .42s ease-in-out infinite alternate;animation-play-state:paused}
+.head .saluda.on .mano{animation-play-state:running}
+@keyframes mbOla{from{transform:rotate(-10deg)}to{transform:rotate(9deg)}}
+.head.saludando .lids{visibility:hidden}
 #screen.farmbg .hero .pic{height:min(calc(var(--hmax,100cqh) * .9),calc(124cqw * 1239/991))!important;bottom:calc(-66px - var(--baja,0px))!important}
 @media (max-width:639px){#screen.farmbg .hero .pic{height:min(var(--hmax,100cqh),calc(136cqw * 1239/991))!important;bottom:calc(-96px - var(--baja,0px))!important}}`;
   document.head.appendChild(css);
