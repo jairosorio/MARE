@@ -94,7 +94,7 @@
     const capa = document.createElement('div');
     capa.className = 'saluda';
     capa.setAttribute('aria-hidden', 'true');
-    capa.innerHTML = '<img class="cuerpo" alt="" src="peter/saludo-sin-mano.webp"><img class="mano" alt="" src="peter/saludo-mano.png">';
+    capa.innerHTML = '<img class="cuerpo" alt="">';
     base.insertAdjacentElement('afterend', capa);
     const cuerpo = capa.querySelector('.cuerpo');
     const canvas = document.createElement('canvas');
@@ -192,22 +192,46 @@
       empezar();
       fin = setTimeout(parar, pl.duracion + 50);
     };
-    /* Saludo: Peter levanta la mano y la mueve mientras dice el saludo; al terminar vuelve a la foto normal. */
-    let vigia = 0;
-    const scr = document.getElementById('screen');
-    const finSaludo = () => { clearInterval(vigia); clearTimeout(vigia); capa.classList.remove('on'); head.classList.remove('saludando'); };
-    const listas = () => [cuerpo, capa.querySelector('.mano')].every(i => i.complete && i.naturalWidth);
-    const saludar = (intento = 0) => {
-      clearInterval(vigia);
-      /* si las fotos del saludo todavía no han cargado, se espera un poco; nunca se muestra a medias */
-      if (!listas()) { if (intento < 8) vigia = setTimeout(() => { if (scr && scr.classList.contains('talking')) saludar(intento + 1); }, 200); return; }
-      capa.classList.add('on'); head.classList.add('saludando');
-      const t0 = Date.now();
-      vigia = setInterval(() => {
-        const t = Date.now() - t0;
-        if (t > 9000 || (t > 1200 && !(scr && scr.classList.contains('talking')))) finSaludo();
-      }, 200);
+    /* Fotos según lo que hace Peter: al entrar y mientras habla, la mano adelante (c-hablando);
+       cuando termina, atento con la mano en la oreja (c-escucha); mientras piensa, la mano en la
+       barbilla (c-pensando). El cambio se hace con un fundido suave, sin mostrar dos fotos a medias. */
+    const scr = document.getElementById('screen'), st = document.getElementById('status'), lids = document.getElementById('lids');
+    let actual = 'c-hablando', pedida = 'c-hablando', empezo = false, tCambio = 0, tBase = 0;
+    const PARPADEA = { 'c-hablando': 'peter/lids-hablando.png' };
+    const objetivo = () => scr.classList.contains('talking') ? 'c-hablando' : /pensando/i.test(st ? st.textContent : '') ? 'c-pensando' : 'c-escucha';
+    const cambiar = n => {
+      pedida = n;
+      if (n === actual) { capa.classList.remove('on'); return; }
+      const src = 'peter/' + n + '.webp';
+      clearTimeout(tBase);
+      cuerpo.onload = () => {
+        if (pedida !== n) return;
+        head.classList.add('saludando'); /* sin párpados durante el cambio */
+        capa.classList.add('on');
+        tBase = setTimeout(() => {
+          if (pedida !== n) return;
+          base.onload = () => {
+            if (pedida !== n) return;
+            actual = n;
+            if (PARPADEA[n]) { lids.src = PARPADEA[n]; head.classList.remove('saludando'); }
+            capa.classList.remove('on');
+          };
+          base.src = src;
+        }, 60);
+      };
+      cuerpo.src = src;
+      if (cuerpo.complete && cuerpo.naturalWidth) cuerpo.onload();
     };
+    const revisar = () => {
+      if (scr.classList.contains('talking')) empezo = true;
+      if (!empezo) return;
+      clearTimeout(tCambio);
+      tCambio = setTimeout(() => { const n = objetivo(); if (n !== pedida) cambiar(n); }, 250);
+    };
+    if (scr) new MutationObserver(revisar).observe(scr, { attributes: true, attributeFilter: ['class'] });
+    if (st) new MutationObserver(revisar).observe(st, { childList: true, characterData: true, subtree: true });
+    ['c-escucha', 'c-pensando'].forEach(n => { const i = new Image(); i.src = 'peter/' + n + '.webp'; });
+    const saludar = () => {}, finSaludo = () => {};
     window.mareBoca = { hablar, simular, parar, saludar, finSaludo, mostrar: v => dibujar(v) };
   }
 
@@ -231,7 +255,7 @@
   const css = document.createElement('style');
   css.textContent = `
 .head canvas.boca{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.head .saluda{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none}
+.head .saluda{position:absolute;inset:0;opacity:0;transition:none;pointer-events:none}
 .head .saluda.on{opacity:1}
 .head .saluda img{position:absolute;display:block;max-width:none}
 .head .saluda .cuerpo{inset:0;width:100%;height:100%}
