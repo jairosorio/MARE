@@ -195,9 +195,12 @@
     /* Saludo: Peter levanta la mano y la mueve mientras dice el saludo; al terminar vuelve a la foto normal. */
     let vigia = 0;
     const scr = document.getElementById('screen');
-    const finSaludo = () => { clearInterval(vigia); capa.classList.remove('on'); head.classList.remove('saludando'); };
-    const saludar = () => {
+    const finSaludo = () => { clearInterval(vigia); clearTimeout(vigia); capa.classList.remove('on'); head.classList.remove('saludando'); };
+    const listas = () => [cuerpo, capa.querySelector('.mano')].every(i => i.complete && i.naturalWidth);
+    const saludar = (intento = 0) => {
       clearInterval(vigia);
+      /* si las fotos del saludo todavía no han cargado, se espera un poco; nunca se muestra a medias */
+      if (!listas()) { if (intento < 8) vigia = setTimeout(() => { if (scr && scr.classList.contains('talking')) saludar(intento + 1); }, 200); return; }
       capa.classList.add('on'); head.classList.add('saludando');
       const t0 = Date.now();
       vigia = setInterval(() => {
