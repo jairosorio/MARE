@@ -41,6 +41,47 @@
     return a.v + (b.v - a.v) * ((t - a.t) / ((b.t - a.t) || 1));
   }
 
+  /* Dientes: los de arriba asoman bajo el labio de arriba y, si abre bastante, se ven un poco los de abajo.
+     Se dibujan solo dentro de la boca abierta (el recorte ya está puesto por la forma de lente). */
+  function dientes(c, cols, paso, corte, labio, izq, xm, a, k) {
+    c.save();
+    c.clip();
+    const ancho = u => Math.max(0, 1 - Math.pow(Math.abs(u) / 0.82, 4));
+    const arriba = i => Math.min(labio[i] * 0.55, 5.5 * k) * ancho((izq + i * paso - xm) / a);
+    const abajo = i => labio[i] > 5 * k ? Math.min((labio[i] - 5 * k) * 0.35, 2.6 * k) * ancho((izq + i * paso - xm) / (a * 0.85)) : 0;
+    const banda = (alto, deArriba, c1, c2) => {
+      let y0 = Infinity, y1 = -Infinity;
+      c.beginPath();
+      for (let i = 0; i <= cols; i++) {
+        const y = deArriba ? corte[i] - 1 : corte[i] + labio[i] + 1;
+        c.lineTo(i * paso, y); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      for (let i = cols; i >= 0; i--) {
+        const y = deArriba ? corte[i] + alto(i) : corte[i] + labio[i] - alto(i);
+        c.lineTo(i * paso, y); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      c.closePath();
+      const g = c.createLinearGradient(0, deArriba ? y0 : y1, 0, deArriba ? y1 : y0);
+      g.addColorStop(0, c1); g.addColorStop(1, c2);
+      c.fillStyle = g; c.fill();
+    };
+    banda(arriba, true, '#ece5da', '#cdc1b1');
+    banda(abajo, false, '#e2d8cb', '#bfb2a3');
+    /* rayitas suaves entre diente y diente, y sombra hacia las comisuras */
+    c.strokeStyle = 'rgba(120,95,80,.28)'; c.lineWidth = Math.max(0.6, 0.5 * k);
+    const xm0 = xm - izq;
+    [-0.62, -0.42, -0.21, 0, 0.21, 0.42, 0.62].forEach(f => {
+      const x = xm0 + f * a, i = Math.max(0, Math.min(cols, Math.round(x / paso))), h = arriba(i);
+      if (h < 1) return;
+      c.beginPath(); c.moveTo(x, corte[i]); c.lineTo(x, corte[i] + h * (f === 0 ? 0.95 : 0.85)); c.stroke();
+    });
+    const s = c.createLinearGradient(xm0 - a, 0, xm0 + a, 0);
+    s.addColorStop(0, 'rgba(40,10,10,.55)'); s.addColorStop(0.3, 'rgba(40,10,10,0)');
+    s.addColorStop(0.7, 'rgba(40,10,10,0)'); s.addColorStop(1, 'rgba(40,10,10,.55)');
+    c.fillStyle = s; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+    c.restore();
+  }
+
   function iniciar() {
     const head = document.getElementById('head'), img = head && head.querySelector('.base');
     if (!img) return;
@@ -81,6 +122,7 @@
       for (let i = 1; i <= cols; i++) tctx.lineTo(i * paso, corte[i] - borde(i));
       for (let i = cols; i >= 0; i--) tctx.lineTo(i * paso, corte[i] + labio[i] + borde(i));
       tctx.closePath(); tctx.fill();
+      dientes(tctx, cols, paso, corte, labio, izq, xm, a, k);
       /* labio de abajo y barbilla bajan; debajo de la barbilla se estira hasta el cuello */
       const B = yb - arriba;
       for (let i = 0; i < cols; i++) {
