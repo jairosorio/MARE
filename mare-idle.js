@@ -1,8 +1,8 @@
 /* Sin movimiento: Peter muestra sus fotos de gestos una vez y la app vuelve a la entrada (logo de MARE). */
 (() => {
   'use strict';
-  const ESPERA = 15000, PASO = 1800; /* mismo tiempo en las tres apps: 15 s quieta + 8 gestos x 1,8 s = unos 30 s hasta volver al logo */
-  const FOTOS = ['c-sonrisa', 'c-saludo', 'c-hablando', 'c-pensando', 'c-confirma', 'c-ofrece', 'c-brazos', 'c-escucha'];
+  const ESPERA = 15000, PASO = 1800; /* mismo tiempo en las tres apps: 15 s quieta + 7 gestos x 1,8 s = unos 30 s hasta volver al logo */
+  const FOTOS = ['c-saludo', 'c-hablando', 'c-pensando', 'c-confirma', 'c-ofrece', 'c-brazos', 'c-escucha'];
   const css = document.createElement('style');
   css.textContent = `
 .mi-rot{position:absolute;inset:0;z-index:2;pointer-events:none}
