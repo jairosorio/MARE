@@ -7,7 +7,7 @@
   /* Boca en la foto, en píxeles: comisuras (x1,y1) y (x2,y2), yc línea de los labios en el centro,
      yb borde de la barbilla, aj medio ancho de la mandíbula, cuello zona bajo la barbilla que se estira. */
   const P = { x1: 371, y1: 258, x2: 449, y2: 252, yc: 258, yb: 321, aj: 46, cuello: 18 };
-  const MAX = 11;
+  const MAX = 12.5;
   const FOTO = /peter\/cintura\.webp/;
   const VOCAL = { a: 1, 'á': 1, o: 0.85, 'ó': 0.85, e: 0.75, 'é': 0.75, i: 0.45, 'í': 0.45, u: 0.4, 'ú': 0.4, 'ü': 0.4, y: 0.4 };
 
@@ -47,8 +47,8 @@
     c.save();
     c.clip();
     const ancho = u => Math.max(0, 1 - Math.pow(Math.abs(u) / 0.82, 4));
-    const arriba = i => Math.min(labio[i] * 0.55, 5.5 * k) * ancho((izq + i * paso - xm) / a);
-    const abajo = i => labio[i] > 5 * k ? Math.min((labio[i] - 5 * k) * 0.35, 2.6 * k) * ancho((izq + i * paso - xm) / (a * 0.85)) : 0;
+    const arriba = i => Math.min(labio[i] * 0.72, 7.5 * k) * ancho((izq + i * paso - xm) / a);
+    const abajo = i => labio[i] > 4 * k ? Math.min((labio[i] - 4 * k) * 0.4, 3 * k) * ancho((izq + i * paso - xm) / (a * 0.85)) : 0;
     const banda = (alto, deArriba, c1, c2) => {
       let y0 = Infinity, y1 = -Infinity;
       c.beginPath();
