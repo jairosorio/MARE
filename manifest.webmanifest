@@ -1,0 +1,17 @@
+{
+  "name": "MARE · Peter, asesor virtual",
+  "short_name": "MARE",
+  "description": "Peter, el asesor virtual de MARE para ganaderos.",
+  "lang": "es-CO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0038A8",
+  "theme_color": "#0038A8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
