@@ -577,18 +577,18 @@ function pickVoice(){var v=speechSynthesis.getVoices().filter(function(x){return
  v.sort(function(a,b){return sc(b)-sc(a)});voice=v[0]}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 var fakeT=null,talkTok=0,lastBoundary=0,pulse=0;
-function stopSpeech(){talkTok++;clearTimeout(fakeT);if("speechSynthesis" in window)speechSynthesis.cancel();setCur(-1)}
+function stopSpeech(){talkTok++;clearTimeout(fakeT);if(window.mareBoca)mareBoca.parar();if("speechSynthesis" in window)speechSynthesis.cancel();setCur(-1)}
 function setCur(i){[].forEach.call(said.querySelectorAll(".s"),function(s,j){s.classList.toggle("cur",j===i)});said.classList.toggle("speaking",i>=0&&parts.length>1);
  var c=said.querySelector(".s.cur");if(c&&said.scrollHeight>said.clientHeight)said.scrollTop=c.offsetTop-said.offsetTop-8}
 function nod(){var h=$("head");h.classList.remove("nod");void h.offsetWidth;h.classList.add("nod")}
 function speak(list){stopSpeech();var tok=talkTok,i=0;mode("talk",voiceOn?"Peter está hablando":"Peter responde");
  function done(){if(tok!==talkTok)return;setCur(-1);mode();after()}
  function one(){if(tok!==talkTok)return;if(i>=list.length){done();return}var s=list[i];setCur(i);nod();
-  if(!voiceOn||!("speechSynthesis" in window)||!voice&&!speechSynthesis.getVoices().length){fakeT=setTimeout(function(){i++;one()},Math.max(900,s.length*62));return}
+  if(!voiceOn||!("speechSynthesis" in window)||!voice&&!speechSynthesis.getVoices().length){var ms=Math.max(900,s.length*62);if(window.mareBoca)mareBoca.simular(s,ms);fakeT=setTimeout(function(){i++;one()},ms);return}
   var u=new SpeechSynthesisUtterance(s);u.lang=voice?voice.lang:"es-CO";if(voice)u.voice=voice;u.rate=1;u.pitch=1;
   u.onboundary=function(){lastBoundary=performance.now();pulse=1};
   u.onend=function(){i++;one()};u.onerror=function(e){if(e.error==="interrupted"||e.error==="canceled")return;i++;one()};
-  speechSynthesis.speak(u)}
+  if(window.mareBoca)mareBoca.hablar(u);speechSynthesis.speak(u)}
  one()}
 /* Mouth and eyes */
 (function(){var m=$("mouth"),lids=$("lids"),o=0,t0=performance.now();
@@ -1035,6 +1035,7 @@ wireIntro();
 <script src="mare-chat.js" data-host="#screen" data-wait="#intro" data-top="54" data-align-top=".ptitle" data-hide=".shop-open" data-right="12" defer></script>
 <script src="mare-idle.js" defer></script>
 <script src="mare-musica.js" defer></script>
+<script src="mare-boca.js" defer></script>
 <script>/* Peter hasta la cintura (foto nueva) con su parpadeo */
 addEventListener("DOMContentLoaded",function(){var b=document.querySelector(".head .base"),l=document.getElementById("lids");if(!b)return;b.src="peter/cintura.webp";if(l){l.src="peter/lids-cintura.png";l.classList.add("full")}});</script>
 <style>@font-face{font-family:"Baloo 2";src:url(fonts/baloo2-700.woff2) format("woff2");font-weight:700;font-display:swap}
