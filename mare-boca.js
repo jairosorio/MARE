@@ -7,6 +7,8 @@
   /* Boca en la foto, en píxeles: comisuras (x1,y1) y (x2,y2), yc línea de los labios en el centro,
      yb borde de la barbilla, aj medio ancho de la mandíbula, cuello zona bajo la barbilla que se estira. */
   const POSES = [
+    /* foto principal: Peter con la mano adelante, hablando (ya tiene la boca un poco abierta) */
+    { foto: /peter\/c-hablando\.webp/, x1: 372, y1: 261, x2: 444, y2: 255, yc: 266, yb: 332, aj: 46, cuello: 18, dientes: false, max: 9 },
     { foto: /peter\/cintura\.webp/, x1: 371, y1: 258, x2: 449, y2: 252, yc: 258, yb: 321, aj: 46, cuello: 18, dientes: true },
     /* saludo con la mano: ya sonríe mostrando los dientes de arriba; al hablar se abre por debajo de ellos */
     { foto: /peter\/saludo-sin-mano\.webp/, x1: 366, y1: 253, x2: 446, y2: 248, yc: 264, yb: 322, aj: 46, cuello: 18, dientes: false }
@@ -116,7 +118,7 @@
       const linea = u => yc + tt * u + q * u * u;
       const yb = P.yb * k, cuello = P.cuello * k;
       const arriba = Math.floor(Math.min(P.y1, P.y2, P.yc) * k - 3 * k), abajo = Math.ceil(yb + cuello), H = abajo - arriba;
-      const d = Math.min(MAX * k, (yb - yc) * 0.4) * v;
+      const d = Math.min((P.max || MAX) * k, (yb - yc) * 0.4) * v;
       if (tmp.width !== w || tmp.height !== H) { tmp.width = w; tmp.height = H; } else tctx.clearRect(0, 0, w, H);
       tctx.drawImage(img, izq, arriba, w, H, 0, 0, w, H);
       const paso = Math.max(1, Math.round(k * 1.5)), cols = Math.ceil(w / paso), corte = [], labio = [], barbilla = [];
