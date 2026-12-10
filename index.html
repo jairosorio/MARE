@@ -514,7 +514,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline
 <script>
 var KB=[
 {id:"vacio",n:"Vacío bajo o inestable",k:["vacio","manometro","presion","succion","chupa poco","se cae el vacio"],
- s:["Con la unidad en marcha, mire el manómetro: ¿el vacío marca el nivel recomendado por el fabricante de su equipo y se mantiene estable?",
+ s:["Con la unidad en marcha, mire el manómetro: ¿el vacío marca el nivel de su equipo (línea baja 42 a 46 kPa, media 46 a 49, alta 47 a 51) y se mantiene estable?",
  "Revise la trampa sanitaria y el filtro de la línea de vacío: ¿hay leche, agua o suciedad acumulada?",
  "Escuche y mire mangueras de aire, pezoneras y colectores: ¿hay silbidos, rajaduras o conexiones sueltas?",
  "Con el equipo apagado, revise el nivel de aceite de la bomba de vacío y la tensión de la correa, sin abrir ninguna parte interna."]},
@@ -524,7 +524,7 @@ var KB=[
  "Revise y limpie el filtro de aire del pulsador, si su modelo lo tiene.",
  "Intercambie ese pulsador con uno que funcione bien: ¿el problema se va con el pulsador o se queda en la posición?"]},
 {id:"pezo",n:"Pezoneras desgastadas o se caen",k:["pezonera","liner","se caen","se cae la unidad","copa","caucho","silicona"],
- s:["Revise cuántos ordeños llevan las pezoneras. El fabricante indica la vida útil; si ya la cumplieron, deben cambiarse aunque se vean bien.",
+ s:["Revise cuántos ordeños llevan las pezoneras. Según DeLaval se cambian a los 2500 ordeños, 6 meses o 450 horas, lo que llegue primero (o 1200 ordeños y 3 meses, según el modelo). Si ya cumplieron, cámbielas aunque se vean bien.",
  "Mírelas de cerca: ¿hay grietas, brillo excesivo, deformación o endurecimiento?",
  "Compruebe que el tamaño y el ajuste sean los correctos para los pezones de sus vacas y que estén bien montadas en la copa.",
  "Cambie el juego completo de la unidad, no solo una pezonera, y avíseme cómo queda el ordeño."]},
@@ -619,6 +619,7 @@ function ask(q){q=q.trim();if(!q)return;userSaid(q);closeMenu();var s=nm(q);mode
   say(f==="fact"?"Listo, Don. Le paso su solicitud a facturación de MARE con lo que me dijo. Un asesor le responde por WhatsApp, de 5 de la mañana a 8 de la noche."
    :"Listo, Don. Le paso su pedido al área comercial de MARE para la cotización. Un asesor le responde en menos de 2 horas, de 5 de la mañana a 8 de la noche.");return}
  if(/tecnico|humano|persona|asesor|visita/.test(s)){escalate("Claro, le paso con un técnico.");return}
+ var sab=window.mareSaber&&mareSaber.buscar(s);if(sab){say(sab+(S.kb&&!S.done&&!S.tk?" Cuando quiera seguimos con la revisión.":""));return}
  if(S.kb&&!S.tk&&!S.done){
   var m=match(s);if(m&&m!==S.kb){start(m);return}
   if(/\bno (funciono|sirvio|resolvio|quedo|cambio|mejoro)|sigue|persiste|igual|mismo|todavia/.test(s)){next();return}
@@ -1037,6 +1038,7 @@ wireIntro();
 <script src="mare-chat.js" data-host="#screen" data-wait="#intro" data-top="54" data-align-top=".ptitle" data-hide=".shop-open" data-right="12" defer></script>
 <script src="mare-idle.js?v=2" defer></script>
 <script src="mare-musica.js" defer></script>
+<script src="mare-saber.js?v=1" defer></script>
 <script src="mare-boca.js?v=7" defer></script>
 <script>/* Peter hasta la cintura (foto nueva) con su parpadeo */
 addEventListener("DOMContentLoaded",function(){var b=document.querySelector(".head .base"),l=document.getElementById("lids");if(!b)return;b.src="peter/c-hablando.webp";if(l){l.src="peter/lids-hablando.png";l.classList.add("full")}});</script>
