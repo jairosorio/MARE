@@ -18,7 +18,7 @@ Abra `index.html` en el navegador. Para publicarla gratis: en GitHub, **Settings
 - Productos, facturas, precios y la lectura de recibos son **de ejemplo**.
 - Los pagos son **simulados**: no se cobra dinero ni se piden datos de banco.
 - No está conectada a WhatsApp, inventario ni facturación.
-- En esta versión de GitHub las cotizaciones no llegan al chat del asesor: eso solo funciona en la versión de Claude.
+- En esta versión de GitHub las cotizaciones y el botón de mensajes abren WhatsApp con el asesor de MARE (316 644 7302).
 - El video de fondo tiene la marca de agua de la herramienta que lo generó: reemplazarlo por una versión con licencia comercial antes de uso público.
 - Peter no diagnostica animales ni recomienda medicamentos: remite al veterinario.
 

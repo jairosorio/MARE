@@ -12,7 +12,7 @@
     return p && !p.hidden;
   });
   const ocupado = () => !scr || !!$('intro') || ['talking', 'listening', 'thinking', 'shop-open'].some(c => scr.classList.contains(c)) ||
-    panelAbierto() || document.hidden ||
+    panelAbierto() || document.hidden || !!document.getElementById('wa-cot') ||
     (window.mareClips && window.mareClips.tocando()) ||
     (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.value);
 

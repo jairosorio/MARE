@@ -227,7 +227,7 @@ input[type=file]{display:none}
   });
 
   /* ---------- abrir / cerrar ---------- */
-  fab.addEventListener('click', () => { const isl = HOST && document.querySelector('.island'); $('.hd').style.paddingTop = isl && getComputedStyle(isl).display !== 'none' ? '58px' : ''; pan.hidden = false; $('.apps').hidden = !window.abrirBuzon; render(); $('.x').focus(); });
+  fab.addEventListener('click', () => { if (window.MARE_WA && !S.listo) { window.MARE_WA.abrir(); return; } const isl = HOST && document.querySelector('.island'); $('.hd').style.paddingTop = isl && getComputedStyle(isl).display !== 'none' ? '58px' : ''; pan.hidden = false; $('.apps').hidden = !window.abrirBuzon; render(); $('.x').focus(); });
   $('.apps').addEventListener('click', () => { $('.x').click(); if (window.abrirBuzon) window.abrirBuzon(); });
   $('.x').addEventListener('click', () => { if (S.viendo) marcarLeido(S.viendo); pan.hidden = true; if (S.staff) { soltarHilo(S.viendo); S.viendo = null; } fab.focus(); });
   back.addEventListener('click', () => { soltarHilo(S.viendo); S.viendo = null; render(); });

@@ -22,6 +22,24 @@
 #said,#you{transition:opacity .45s ease}
 .callado #said,.callado #you{opacity:0!important;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.thinking .state{animation:none}}</style>
+<style id="wa-css">#wa-cot{position:fixed;left:50%;top:50%;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:6px;animation:waIn .35s ease-out}
+#wa-cot a{display:flex;align-items:center;gap:10px;background:#25D366;color:#fff;text-decoration:none;border-radius:999px;padding:13px 22px;font:800 17px "Baloo 2",Nunito,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
+#wa-cot a svg{width:24px;height:24px;fill:#fff}
+#wa-cot button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:700 18px system-ui}
+@keyframes waIn{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}</style>
+<script>/* Versión GitHub: las cotizaciones y los mensajes van por WhatsApp al asesor de MARE */
+window.MARE_WA={num:"573166447302",
+ url:function(t){return "https://wa.me/"+this.num+(t?"?text="+encodeURIComponent(t):"")},
+ abrir:function(){window.open(this.url("Hola, le escribo desde la app de MARE."),"_blank")},
+ quitar:function(){var b=document.getElementById("wa-cot");if(b)b.remove();clearTimeout(this.t)},
+ cot:function(c){var self=this,txt="Hola, quiero esta cotización desde la app de MARE ("+c.area+"):\n"+c.lista.map(function(x){return "• "+x}).join("\n");
+  this.quitar();var d=document.createElement("div");d.id="wa-cot";
+  d.innerHTML='<a target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.3.5-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>Enviar por WhatsApp</a><button type="button" aria-label="Cerrar">×</button>';
+  d.querySelector("a").href=this.url(txt);
+  d.querySelector("a").onclick=function(){setTimeout(function(){self.quitar()},300)};
+  d.querySelector("button").onclick=function(){self.quitar()};
+  document.body.appendChild(d);this.t=setTimeout(function(){self.quitar()},180000)}};
+</script>
 </head><body>
 <title>Mare Peter</title>
 <link rel="preload" as="image" href="peter/c-hablando.webp" fetchpriority="high">
@@ -794,7 +812,7 @@ window.mareDespedida=function(){if(!inside)return Promise.resolve();despIdle=tru
   if(r==="voz")return new Promise(function(ok){setTimeout(function(){if(despIdle&&inside){despIdle=false;salir()}ok()},2600)});
   if(r==="parado"){despIdle=false;return}despIdle=false;salir()})};
 window.mareCancelarDespedida=function(){if(!despIdle)return;despIdle=false;stopSpeech();mode()};
-function salir(){despIdle=false;stop();stopSpeech();mode();inside=false;
+function salir(){if(window.MARE_WA)MARE_WA.quitar();despIdle=false;stop();stopSpeech();mode();inside=false;
  said.textContent=HELLO;said.className="said";you.hidden=true;files=[];txt.value="";grow();warn("");refresh();S={kb:null,i:0,tk:null,done:false,flow:null};cart={};phone="";billId="";billF="Todas";INV=JSON.parse(JSON.stringify(INV0));SP={f:[null,null,null],read:null,tipo:"Techo",bat:false};spMsg="";closeShop();
  scr.classList.add("at-intro");scr.insertBefore(introTpl.cloneNode(true),scr.querySelector(".hero"));wireIntro()}
 
@@ -994,6 +1012,7 @@ $("q-send").onclick=function(){var it=cartItems();if(!it.length)return;closeShop
  pedirCot({area:areaCot,lista:lista})};
 /* Peter recibe la cotización en video (Q-01); si falta el celular lo pide (Q-02) */
 function pedirCot(c){cotPend=c;
+ if(window.MARE_WA&&!(window.mareMensajes&&mareMensajes.listo())){cotPend=null;S.flow=null;clipSay("Q-01");MARE_WA.cot(c);return}
  if(phone){cotPend=null;S.flow=null;clipSay("Q-01").then(function(r){if(r!=="parado")enviarCot(c).then(cotGracias)});return}
  S.flow="cel";clipSay(["Q-01","Q-02"])}
 /* El ganadero escribe su celular después de pedirlo */
