@@ -5,7 +5,7 @@
 (() => {
   'use strict';
   const TXT = {
-    'P-01': '¡Hola! Bienvenido a MARE. Yo soy Peter, técnico de DeLaval. Estoy aquí para ayudarle con su equipo de ordeño, su factura o lo que necesite en la finca. Cuénteme, ¿en qué le puedo colaborar?',
+    'P-01': '¡Hola! Bienvenido a MARE. Yo soy Peter, técnico multimarcas. Estoy aquí para ayudarle con su equipo de ordeño, su factura o lo que necesite en la finca. Cuénteme, ¿en qué le puedo colaborar?',
     'P-02': '¡Qué bueno verlo de nuevo! ¿Cómo va todo por la finca?',
     'P-03': '¡Buenos días! ¿Cómo amaneció?',
     'P-04': '¡Buenas tardes! ¿En qué le ayudo hoy?',
@@ -35,7 +35,7 @@
     'A-09': 'Con energía solar puede bajar lo que paga de luz en el ordeño. ¿Quiere que le cuente cómo funciona?',
     'A-10': 'Para saber cuántos paneles necesita, lo mejor es una visita a la finca. ¿Le agendo una?',
     'A-11': 'Bienvenido al área comercial. Aquí encuentra suplementos, vitaminas, medicamentos veterinarios y todo lo que su ganado necesita. Escoja una línea y le armo la cotización.',
-    'A-12': 'Bienvenido a equipos de ordeño. Aquí encuentra equipos y accesorios DeLaval para su ordeño. Escoja lo que necesita y le armo la cotización.',
+    'A-12': 'Bienvenido a equipos de ordeño. Aquí encuentra equipos y accesorios multimarcas para su ordeño. Escoja lo que necesita y le armo la cotización.',
     'A-13': 'Bienvenido a energía solar. Aquí ve los equipos solares para su finca. Si me envía sus tres últimas facturas de luz, le cotizamos todo el proyecto con su ahorro.',
     'D-01': 'Esto es mejor que lo vea una persona del equipo. Ya le paso su mensaje.',
     'D-02': 'Esto hay que revisarlo en persona. Le voy a agendar la visita de un técnico.',
@@ -64,7 +64,7 @@
     'T-2-2': "Paso dos: marque el pulsador sospechoso y revise sus mangueras cortas de pulsación. ¿Están rotas, flojas o dobladas?",
     'T-2-3': "Paso tres: revise y limpie el filtro de aire del pulsador, si su modelo lo tiene.",
     'T-2-4': "Paso cuatro: intercambie ese pulsador con uno que funcione bien. ¿El problema se va con el pulsador, o se queda en la misma posición?",
-    'T-3-1': "Entendido, Don: pezoneras desgastadas o que se caen. Si va a tocar partes eléctricas o la bomba, apague y desconecte el equipo. Paso uno: revise cuántos ordeños llevan las pezoneras. Según DeLaval se cambian a los dos mil quinientos ordeños, a los seis meses o a las cuatrocientas cincuenta horas, lo que llegue primero. Algunos modelos se cambian a los mil doscientos ordeños o a los tres meses. Si ya cumplieron, cámbielas aunque se vean bien.",
+    'T-3-1': "Entendido, Don: pezoneras desgastadas o que se caen. Si va a tocar partes eléctricas o la bomba, apague y desconecte el equipo. Paso uno: revise cuántos ordeños llevan las pezoneras. En equipos multimarcas se cambian a los dos mil quinientos ordeños, a los seis meses o a las cuatrocientas cincuenta horas, lo que llegue primero. Algunos modelos se cambian a los mil doscientos ordeños o a los tres meses. Si ya cumplieron, cámbielas aunque se vean bien.",
     'T-3-2': "Paso dos: mírelas de cerca. ¿Hay grietas, brillo excesivo, deformación o endurecimiento?",
     'T-3-3': "Paso tres: compruebe que el tamaño y el ajuste sean los correctos para los pezones de sus vacas, y que estén bien montadas en la copa.",
     'T-3-4': "Paso cuatro: cambie el juego completo de la unidad, no solo una pezonera, y avíseme cómo queda el ordeño.",
@@ -92,7 +92,7 @@
   /* Clips hechos con el avatar nuevo PETER-2 (Peter más lejos, con los brazos completos). Se irán sumando aquí. */
   /* los 47 clips ya están hechos con PETER-2 */
   const NUEVOS = new Set(['R-01', ...Object.keys(TXT)]);
-  const RUTA = c => 'video/' + c + '.mp4?v=' + (c === 'R-01' ? 3 : NUEVOS.has(c) ? 2 : 1);
+  const RUTA = c => 'video/' + c + '.mp4?v=' + (['R-01', 'P-01', 'A-12', 'T-3-1'].includes(c) ? 3 : NUEVOS.has(c) ? 2 : 1);
   /* clips que ya están subidos; los demás de TXT usan la voz del celular hasta que lleguen */
   /* clips de fallas (T-…) que aún no se han subido: mientras tanto esos pasos van con la voz del celular */
   /* los 27 clips de fallas ya están subidos */
