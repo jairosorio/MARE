@@ -2,7 +2,7 @@
    Si la persona toca la pantalla mientras Peter se despide, la despedida se corta y sigue en la conversación. */
 (() => {
   'use strict';
-  const ESPERA = 30000; /* 30 s sin tocar nada ni conversar */
+  const ESPERA = 15000; /* 15 s sin tocar nada ni conversar */
   const $ = id => document.getElementById(id);
   const scr = $('screen');
   let tIdle = null, despidiendo = false;

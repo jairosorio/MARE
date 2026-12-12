@@ -813,14 +813,14 @@ $("replay").onclick=function(ev){
  saliendo=false;salir()};
 /* despedida por inactividad (mare-idle.js): Peter se despide en video y vuelve a la entrada */
 var despIdle=false;
-window.mareDespedida=function(){if(!inside)return Promise.resolve();despIdle=true;stop();closeShop();
+window.mareDespedida=function(){if(!inside)return Promise.resolve();despIdle=true;stop();closeShop();you.hidden=true;you.textContent="";cotPend=null;if(window.MARE_WA)MARE_WA.quitar();
  /* mientras llega el clip F-06 (gracias por elegirnos, hasta mañana) se usan F-04 + F-03 */
  return clipSay(window.mareClips&&mareClips.tiene&&mareClips.tiene("F-06")?["F-06"]:["F-04","F-03"]).then(function(r){if(!despIdle||!inside)return;
   if(r==="voz")return new Promise(function(ok){setTimeout(function(){if(despIdle&&inside){despIdle=false;salir()}ok()},2600)});
   if(r==="parado"){despIdle=false;return}despIdle=false;salir()})};
 window.mareCancelarDespedida=function(){if(!despIdle)return;despIdle=false;stopSpeech();mode()};
 function salir(){if(window.MARE_WA)MARE_WA.quitar();despIdle=false;stop();stopSpeech();mode();inside=false;
- said.textContent=HELLO;said.className="said";you.hidden=true;files=[];txt.value="";grow();warn("");refresh();S={kb:null,i:0,tk:null,done:false,flow:null};cart={};phone="";billId="";billF="Todas";INV=JSON.parse(JSON.stringify(INV0));SP={f:[null,null,null],read:null,tipo:"Techo",bat:false};spMsg="";closeShop();
+ said.textContent=HELLO;said.className="said";you.hidden=true;files=[];txt.value="";grow();warn("");refresh();S={kb:null,i:0,tk:null,done:false,flow:null,t0:0,t0txt:[]};cart={};cotPend=null;areaCot="Área comercial";phone="";billId="";billF="Todas";INV=JSON.parse(JSON.stringify(INV0));SP={f:[null,null,null],read:null,tipo:"Techo",bat:false};spMsg="";closeShop();
  scr.classList.add("at-intro");scr.insertBefore(introTpl.cloneNode(true),scr.querySelector(".hero"));wireIntro()}
 
 /* Billing: identify with cédula/NIT, then balance, invoices and requests. EXAMPLE data: MARE has no billing system connected yet. */
@@ -1184,7 +1184,7 @@ addEventListener("offline",function(){if(inside&&!scr.classList.contains("shop-o
 <script src="buzon.js" data-app="Mare Peter" data-host="#screen" data-wait="#intro" data-fab="no" data-top="120" data-right="12" defer></script>
 <script src="pagos.js" data-app="MARE" data-host="#screen" data-wait="#intro" data-fab="no" data-top="244" data-right="12" data-bg="#0038A8" data-card="#0B2A6B" data-accent="#00B33C" data-ink="#FFFFFF" data-on-accent="#FFFFFF" defer></script>
 <script src="mare-chat.js?v=3" data-host="#screen" data-wait="#intro" data-top="54" data-align-top=".ptitle" data-hide=".shop-open" data-right="12" defer></script>
-<script src="mare-idle.js?v=3" defer></script>
+<script src="mare-idle.js?v=4" defer></script>
 <script src="mare-musica.js" defer></script>
 <script src="mare-saber.js?v=1" defer></script>
 <script src="mare-boca.js?v=7" defer></script>
