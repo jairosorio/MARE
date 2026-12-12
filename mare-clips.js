@@ -107,7 +107,7 @@
 
   const css = document.createElement('style');
   css.textContent = `
-.mc-cv{position:absolute;pointer-events:none;opacity:0;transition:opacity .15s ease;
+.mc-cv{position:absolute;pointer-events:none;opacity:0;transition:opacity .5s ease;
  -webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
 .mc-cv.on{opacity:1}
 .mc-cv.nuevo{-webkit-mask-image:linear-gradient(#000 97%,transparent);mask-image:linear-gradient(#000 97%,transparent)}
@@ -312,6 +312,8 @@
       if (document.hidden) parar();
     });
     requestAnimationFrame(dibujar);
+    /* mientras está la entrada, se baja el saludo para que Peter aparezca enseguida al tocar el logo */
+    if ($('intro')) setTimeout(() => { ['P-01', 'P-07'].forEach(c => { try { fetch(RUTA(c)).catch(() => { }); } catch (e) { } }); }, 300);
   }
 
   window.mareClips = {
