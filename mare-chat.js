@@ -8,7 +8,7 @@
   const d = (me && me.dataset) || {};
   const HOST = d.host, POS = HOST ? 'absolute' : 'fixed';
   const AREAS = ['Peter \u00b7 Asistencia t\u00e9cnica', 'Facturaci\u00f3n', '\u00c1rea comercial', 'Equipos de orde\u00f1o', 'Energ\u00eda solar'];
-  const S = { listo: false, fallo: false, db: null, user: null, assets: null, uid: null, staff: false, viendo: null, hilos: [], msgs: {}, leido: {}, subs: {}, nombres: {}, enviando: false };
+  const S = { arranque: Date.now(), avisados: {}, listo: false, fallo: false, db: null, user: null, assets: null, uid: null, staff: false, viendo: null, hilos: [], msgs: {}, leido: {}, subs: {}, nombres: {}, enviando: false };
 
   const getClaude = () => { try { if (window.claude && window.claude.use) return window.claude; } catch (e) {} try { if (parent !== window && parent.claude && parent.claude.use) return parent.claude; } catch (e) {} return null; };
   const hora = t => { if (!t) return ''; const x = new Date(t), n = new Date(); const hm = x.getHours() + ':' + String(x.getMinutes()).padStart(2, '0'); return x.toDateString() === n.toDateString() ? hm : x.getDate() + '/' + (x.getMonth() + 1) + ' ' + hm; };
@@ -111,6 +111,10 @@ input[type=file]{display:none}
     if (S.subs[h]) return;
     S.subs[h] = S.db.collection('chats/' + h + '/m').orderBy('t', 'desc').limit(200).onSnapshot(snap => {
       S.msgs[h] = snap.docs.map(x => ({ id: x.id, ...x.data() })).reverse();
+      /* el ganadero recibe una respuesta nueva del equipo: la app (Peter) puede avisarle */
+      if (h === S.uid && !S.staff) S.msgs[h].forEach(m => {
+        if (m.rol === 'mare' && m.t > S.arranque && !S.avisados[m.id]) { S.avisados[m.id] = 1; try { dispatchEvent(new CustomEvent('mare-respuesta', { detail: { area: String(m.area || ''), texto: String(m.texto || '') } })); } catch (e) {} }
+      });
       if (!pan.hidden && S.viendo === h) { pintarHilo(h); if (!document.hidden) marcarLeido(h); }
       badge();
     }, () => { delete S.subs[h]; if (S.viendo === h) { bd.textContent = ''; bd.appendChild(el('p', 'empty', 'No se pudieron cargar los mensajes. Revise su conexi\u00f3n.')); } });
@@ -262,6 +266,20 @@ input[type=file]{display:none}
     } catch (e) { S.fallo = true; }
     if (!pan.hidden) render();
     badge();
+  };
+  /* Para la app: enviar un mensaje del ganadero a un área (por ejemplo la cotización) sin abrir el chat */
+  window.mareMensajes = {
+    listo: () => S.listo, /* también para el dueño cuando prueba la app como ganadero */
+    enviar: async (areaNombre, texto) => {
+      if (!S.listo || !S.uid) return false;
+      const t = Date.now(), m = { de: S.uid, rol: 'ganadero', area: String(areaNombre || AREAS[0]), texto: String(texto || '').slice(0, 4000), t };
+      try {
+        await S.db.collection('chats/' + S.uid + '/m').add(m);
+        await S.db.doc('chats/' + S.uid).set({ ganadero: S.uid, t, area: m.area, ultimo: m.texto.slice(0, 140), ultimoRol: 'ganadero', ultimoDe: S.uid });
+        S.leido[S.uid] = Math.max(S.leido[S.uid] || 0, t); guardarLeido(); badge(); return true;
+      } catch (e) { return false; }
+    },
+    abrir: () => { try { fab.click(); } catch (e) {} }
   };
   if (document.body) start(); else addEventListener('DOMContentLoaded', start);
 })();

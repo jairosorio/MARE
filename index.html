@@ -1,13 +1,33 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0038A8">
-<link rel="preload" as="image" href="peter/c-hablando.webp" fetchpriority="high">
-<link rel="preload" as="image" href="peter/c-escucha.webp"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0038A8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .said{font-family:Poppins,Nunito,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:0}
 .said.long{font-weight:500!important}
-</style></head><body>
+</style><style id="said-igual">/* Todas las respuestas de Peter con la misma letra: mismo tipo, tamaño, grosor y centrado */
+#said,#said.said,#said.long,#said.warn{font-family:"Baloo 2",Nunito,system-ui,sans-serif!important;font-size:clamp(15px,4vw,18px)!important;font-weight:700!important;line-height:1.22!important;letter-spacing:.2px!important;text-align:center!important;text-wrap:balance!important}
+#said.warn{border-left:0!important;padding-left:0!important}
+/* sin barra de desplazamiento al lado del texto (se puede seguir deslizando con el dedo) */
+#said{scrollbar-width:none!important;-ms-overflow-style:none}
+#said::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+/* Peter pensando: el aviso parpadea */
+.thinking .state{animation:piensa .6s ease-in-out infinite}
+@keyframes piensa{0%,100%{opacity:1}50%{opacity:.25}}
+/* el aviso de estado (En línea, hablando, pensando…) siempre del mismo tamaño */
+.hero .state{box-sizing:border-box!important;width:84px!important;height:26px!important;padding:0 7px!important;gap:5px!important;justify-content:center!important;font-size:12px!important;white-space:nowrap!important;overflow:hidden!important}
+.hero .state span{overflow:hidden;text-overflow:ellipsis}
+.hero .state i{flex:none!important;width:9px!important;height:9px!important}
+/* título de Peter a la altura del logo; "Asistente virtual" en negro para que se lea */
+.hero .ptitle{top:9px!important;line-height:1.1!important}
+.hero .ptitle b{line-height:1.1!important}
+.hero .ptitle span{color:#111!important;line-height:1.2!important}
+/* al terminar de hablar se ocultan los textos del diálogo */
+#said,#you{transition:opacity .45s ease}
+.callado #said,.callado #you{opacity:0!important;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.thinking .state{animation:none}}</style>
+</head><body>
 <title>Mare Peter</title>
+<link rel="preload" as="image" href="peter/c-hablando.webp" fetchpriority="high">
+<link rel="preload" as="image" href="peter/c-escucha.webp">
 <meta name="claude:viewport-fit-sides" content="cover">
-<!-- Las letras de Google cargan sin frenar la entrada: la app se ve de una vez y las letras llegan después -->
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@500;600&family=Nunito:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@500;600&family=Nunito:wght@500;700;800;900&display=swap">
 <style>
 /* Layout: one phone-shaped screen. Peter fills the top; a white card at the bottom holds what he says and the talk controls. Single brand look, same in light and dark. */
 :root{--blue:#0038A8;--blue-2:#1450C8;--green:#00B33C;--orange:#F7941D;--ink:#0B2A6B;--mute:#5B6B8C;--card:#fff;--line:#DCE5F5;--sky:#E9F1FC;--bubble:#EEF3FB;
@@ -554,7 +574,11 @@ var HELLO=said.textContent;
 
 (function(){var w=$("wave");if(!w)return;var h=[10,22,14,34,20,44,28,52,30,44,20,34,14,26,10];h.forEach(function(v,i){var b=document.createElement("i");b.style.setProperty("--h",v+"px");b.style.setProperty("--d",(i%5)*.09+"s");w.appendChild(b)})})();
 
-function mode(m,label){scr.classList.toggle("talking",m==="talk");scr.classList.toggle("listening",m==="listen");st.textContent=label||"En línea"}
+function mode(m,label){scr.classList.toggle("talking",m==="talk");scr.classList.toggle("listening",m==="listen");scr.classList.toggle("thinking",m==="think");st.textContent=corto(label)||"En línea";ajustaSt()}
+/* si la palabra no cabe en el aviso pequeño, se achica un poco la letra (mínimo 9,5 px) */
+function ajustaSt(){var f=12;st.style.fontSize="";for(;f>9&&st.scrollWidth>st.clientWidth;f-=.5)st.style.fontSize=f-.5+"px"}
+/* el aviso de estado es pequeño: palabras cortas para no tapar la cabeza de Peter */
+function corto(l){if(!l)return"";return /hablando/i.test(l)?"Hablando":/pensando/i.test(l)?"Pensando":/micr[oó]fono/i.test(l)?"Abriendo":/escuch/i.test(l)?"Escucho":l.length>12?l.split(" ").slice(-1)[0]:l}
 function nm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
 var outgoing=[],shownURLs=[];
 function userSaid(t){shownURLs.forEach(URL.revokeObjectURL);shownURLs=[];you.innerHTML="";
@@ -569,6 +593,26 @@ var parts=[];
 function say(t,cls){t=pendingAck+t;pendingAck="";parts=sentences(t);said.innerHTML="";
  parts.forEach(function(s,i){var sp=document.createElement("span");sp.className="s";sp.textContent=s+(i<parts.length-1?" ":"");said.appendChild(sp)});
  said.className="said"+(t.length>90?" long":"")+(cls?" "+cls:"");said.scrollTop=0;speak(parts)}
+/* Clips de video de Peter (mare-clips.js): muestran el texto y Peter lo dice en video; si el video no carga, lo dice la voz del celular.
+   lista: códigos de clip en orden; resto: texto que Peter dice después con la voz del celular. Devuelve una promesa: "fin", "parado" o "voz". */
+function mostrar(t,cls){t=pendingAck+t;pendingAck="";parts=sentences(t);said.innerHTML="";
+ parts.forEach(function(s,i){var sp=document.createElement("span");sp.className="s";sp.textContent=s+(i<parts.length-1?" ":"");said.appendChild(sp)});
+ said.className="said"+(t.length>90?" long":"")+(cls?" "+cls:"");said.scrollTop=0}
+function clipSay(lista,resto,cls){if(typeof lista==="string")lista=[lista];
+ var C=window.mareClips;
+ function todo(){return lista.map(function(c){return C?C.texto(c):""}).concat(resto?[resto]:[]).join(" ")}
+ if(!C||!C.listo()){say(todo(),cls);return Promise.resolve("voz")}
+ stopSpeech();var tok=talkTok,i=0,ack=pendingAck;pendingAck="";C.silencio(!voiceOn);
+ return new Promise(function(res){
+  function uno(){if(tok!==talkTok){res("parado");return}
+   if(i>=lista.length){if(resto){say(resto,cls)}else{mode();after()}res("fin");return}
+   var c=lista[i];pendingAck=i===0?ack:"";mostrar(C.texto(c),cls);mode("talk","Peter está hablando");
+   C.play(c).then(function(r){if(tok!==talkTok){res("parado");return}
+    if(r==="falla"){pendingAck="";say(lista.slice(i).map(C.texto).concat(resto?[resto]:[]).join(" "),cls);res("voz");return}
+    if(r==="parado"){if(tok===talkTok)mode();res("parado");return}
+    i++;uno()})}
+  uno()})}
+function porHora(d,t,n){var h=new Date().getHours();return h>=5&&h<12?d:h>=12&&h<19?t:n}
 /* Voice: best Spanish male voice the device offers, Colombian first. Production would use a licensed neural voice (Fase 2). */
 function pickVoice(){var v=speechSynthesis.getVoices().filter(function(x){return /^es/i.test(x.lang)});if(!v.length){voice=null;return}
  function sc(x){var s=0,n=x.name.toLowerCase(),l=x.lang.toLowerCase();
@@ -579,7 +623,7 @@ function pickVoice(){var v=speechSynthesis.getVoices().filter(function(x){return
  v.sort(function(a,b){return sc(b)-sc(a)});voice=v[0]}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 var fakeT=null,talkTok=0,lastBoundary=0,pulse=0;
-function stopSpeech(){talkTok++;clearTimeout(fakeT);if(window.mareBoca)mareBoca.parar();if("speechSynthesis" in window)speechSynthesis.cancel();setCur(-1)}
+function stopSpeech(){talkTok++;clearTimeout(fakeT);if(window.mareClips)mareClips.parar();if(window.mareBoca)mareBoca.parar();if("speechSynthesis" in window)speechSynthesis.cancel();setCur(-1)}
 function setCur(i){[].forEach.call(said.querySelectorAll(".s"),function(s,j){s.classList.toggle("cur",j===i)});said.classList.toggle("speaking",i>=0&&parts.length>1);
  var c=said.querySelector(".s.cur");if(c&&said.scrollHeight>said.clientHeight)said.scrollTop=c.offsetTop-said.offsetTop-8}
 function nod(){var h=$("head");h.classList.remove("nod");void h.offsetWidth;h.classList.add("nod")}
@@ -606,19 +650,35 @@ function speak(list){stopSpeech();var tok=talkTok,i=0;mode("talk",voiceOn?"Peter
  setTimeout(blink,1800)})();
 function after(){if(live)listen()}
 function match(q){var b=null,sc=0;KB.forEach(function(k){var s=0;k.k.forEach(function(w){if(q.indexOf(nm(w))>-1)s++});if(s>sc){sc=s;b=k}});return b}
-function start(k){S.kb=k;S.i=0;S.done=false;S.tk=null;buildMenu();
+/* cada paso de falla tiene su clip de Peter (T-falla-paso); si aún no está, lo dice la voz del celular */
+function pasoClip(k,i){var c="T-"+(KB.indexOf(k)+1)+"-"+(i+1),C=window.mareClips;return C&&C.listo()&&C.tiene&&C.tiene(c)?c:null}
+function start(k){S.kb=k;S.i=0;S.done=false;S.tk=null;buildMenu();var c=pasoClip(k,0);if(c){clipSay(c);return}
  say("Entendido, Don: "+k.n.toLowerCase()+". Si va a tocar partes eléctricas o la bomba, apague y desconecte el equipo. Paso 1: "+k.s[0])}
-function next(){var k=S.kb;S.i++;if(S.i>=k.s.length){escalate("Ya hicimos las revisiones básicas.");return}say("Paso "+(S.i+1)+" de "+k.s.length+": "+k.s[S.i])}
-function escalate(why){if(S.tk)return;S.tk="MARE-"+Math.floor(1000+Math.random()*9000);buildMenu();
+function next(){var k=S.kb;S.i++;if(S.i>=k.s.length){escalate("Ya hicimos las revisiones básicas.");return}var c=pasoClip(k,S.i);if(c){clipSay(c);return}say("Paso "+(S.i+1)+" de "+k.s.length+": "+k.s[S.i])}
+function escalate(why,clip){if(S.tk)return;S.tk="MARE-"+Math.floor(1000+Math.random()*9000);buildMenu();
  var r=S.kb?" Falla: "+S.kb.n.toLowerCase()+", con "+Math.min(S.i+1,S.kb.s.length)+" de "+S.kb.s.length+" pasos revisados.":"";
- say((why?why+" ":"")+"Abrí el caso "+S.tk+" para que el técnico no le repita las preguntas."+r+" Un técnico de MARE lo contacta para coordinar. Mientras tanto, no fuerce el equipo.","warn")}
-function resolve(){if(!S.kb){say("Todavía no tenemos un problema abierto. Cuénteme qué le pasa al equipo.");return}S.done=true;buildMenu();say("Qué bueno que quedó resuelto, Don. Cierro el caso. Si vuelve a pasar, aquí estoy.")}
+ var msg="Abrí el caso "+S.tk+" para que el técnico no le repita las preguntas."+r+" Un técnico de MARE lo contacta para coordinar. Mientras tanto, no fuerce el equipo.";
+ if(window.mareClips&&mareClips.listo()){clipSay(clip||"D-01",msg,"warn");return}
+ say((why?why+" ":"")+msg,"warn")}
+function resolve(){if(!S.kb){say("Todavía no tenemos un problema abierto. Cuénteme qué le pasa al equipo.");return}S.done=true;buildMenu();
+ if(window.mareClips&&mareClips.listo()){clipSay("C-10","Cierro el caso. Si vuelve a pasar, aquí estoy.");return}
+ say("Qué bueno que quedó resuelto, Don. Cierro el caso. Si vuelve a pasar, aquí estoy.")}
 function ask(q){q=q.trim();if(!q)return;userSaid(q);closeMenu();var s=nm(q);mode("think","Peter está pensando…");
  setTimeout(function(){
+ if(S.flow==="cel"){S.flow=null;tomarCel(q);return}
  if(S.flow){var f=S.flow;S.flow=null;
-  say(f==="fact"?"Listo, Don. Le paso su solicitud a facturación de MARE con lo que me dijo. Un asesor le responde por WhatsApp, de 5 de la mañana a 8 de la noche."
-   :"Listo, Don. Le paso su pedido al área comercial de MARE para la cotización. Un asesor le responde en menos de 2 horas, de 5 de la mañana a 8 de la noche.");return}
- if(/tecnico|humano|persona|asesor|visita/.test(s)){escalate("Claro, le paso con un técnico.");return}
+  say(f==="fact"?"Listo, Don. Le paso su solicitud a facturación de MARE con lo que me dijo. Un asesor le responde por WhatsApp, de 7 de la mañana a 6 de la tarde."
+   :"Listo, Don. Le paso su pedido al área comercial de MARE para la cotización. Un asesor le responde en menos de 2 horas, de 7 de la mañana a 6 de la tarde.");return}
+ if(/urgent|emergencia|humo|chispa|incendio|se quema|corto ?circuito|descarga/.test(s)){escalate("Eso es urgente.","D-03");return}
+ if(/tecnico|visita/.test(s)){escalate("Claro, le paso con un técnico.","D-02");return}
+ if(/humano|persona|asesor/.test(s)){escalate("Claro, le paso con el equipo.","D-01");return}
+ var cl=window.mareClips&&mareClips.listo();
+ if(cl&&/^(muchas |mil )?gracias\b/.test(s)&&s.length<40){clipSay(["C-12","C-11"]);return}
+ if(cl&&/^(adios|chao|hasta luego|hasta manana|nos vemos)\b/.test(s)){clipSay(porHora("F-02","F-01","F-03"));return}
+ if(cl&&/renovar|ampliar|equipo nuevo|cambiar (el|mi) equipo/.test(s)){clipSay("A-05");return}
+ if(cl&&/energia solar|paneles|solar/.test(s)){clipSay("A-09");return}
+ if(cl&&/cuantas vacas|que equipo me sirve|recomienda.*equipo/.test(s)){clipSay("A-07");return}
+ if(cl&&/que (me )?(puede|puedes|sabe) hacer|en que (me )?(puede|ayuda)|que hace usted|para que sirve|^ayuda$|opciones/.test(s)){clipSay(["P-06","P-07"]);return}
  var sab=window.mareSaber&&mareSaber.buscar(s);if(sab){say(sab+(S.kb&&!S.done&&!S.tk?" Cuando quiera seguimos con la revisión.":""));return}
  if(S.kb&&!S.tk&&!S.done){
   var m=match(s);if(m&&m!==S.kb){start(m);return}
@@ -627,13 +687,14 @@ function ask(q){q=q.trim();if(!q)return;userSaid(q);closeMenu();var s=nm(q);mode
   if(/fuga|roto|rota|rajad|agriet|sucio|sucia|lleno|llena|suelto|floja|flojo|caido|caida|bajo|gastad|tapado|seco/.test(s)){say("Eso es muy probablemente la causa. Corríjalo y pruebe el equipo. Dígame si se resolvió o si sigue igual.");return}
   next();return}
  var k=match(s);if(k){start(k);return}
+ if(window.mareClips&&mareClips.listo()){clipSay("C-01","Por ejemplo: no coge vacío, se caen las pezoneras, el pulsador suena raro o el ordeño tarda mucho.");return}
  say("Cuénteme qué le pasa al equipo, Don. Por ejemplo: no coge vacío, se caen las pezoneras, el pulsador suena raro o el ordeño tarda mucho.")},450)}
 
 function buildMenu(){}function closeMenu(){}
 
-function listen(){if(!SR){mode(null,"Escriba su mensaje");said.textContent="Su navegador no permite hablar con Peter. Escríbale abajo.";stop();return}
+function listen(){if(!SR){mode(null,"Escriba su mensaje");said.textContent="Aquí no se puede hablar con Peter. Abra el enlace de MARE en Google Chrome, o escríbale abajo.";stop();return}
  /* En algunos celulares Android el micrófono se cierra solo al primer intento: se reintenta sin que la persona toque otra vez */
- var intentos=0,arranco=false,FATAL={"not-allowed":"Active el micrófono en el navegador (toque el candadito junto a la dirección), o escríbale a Peter.","service-not-allowed":"Este navegador no deja usar la voz. Abra MARE en Google Chrome, o escríbale a Peter.","language-not-supported":"El celular no tiene la voz en español. Actualice la app «Google», o escríbale a Peter."};
+ var intentos=0,arranco=false,FATAL={"not-allowed":"Para hablarle a Peter, abra el enlace de MARE en Google Chrome (no dentro de la app de Claude), o escríbale abajo.","service-not-allowed":"Este navegador no deja usar la voz. Abra MARE en Google Chrome, o escríbale a Peter.","language-not-supported":"El celular no tiene la voz en español. Actualice la app «Google», o escríbale a Peter."};
  mode("listen","Abriendo micrófono…");
  function uno(){if(!live)return;intentos++;var r=rec=new SR();r.lang="es-CO";r.interimResults=false;
   r.onstart=function(){arranco=true;mode("listen","Escuchando…")};
@@ -642,11 +703,27 @@ function listen(){if(!SR){mode(null,"Escriba su mensaje");said.textContent="Su n
   r.onend=function(){if(rec!==r||!live)return;
    if(!arranco){if(intentos<5){setTimeout(uno,350);return}
     said.textContent="No pude abrir el micrófono. Tóquelo otra vez o escríbale a Peter. (Código: "+(r._err||"sin-inicio")+")";stop();return}
-   if(st.textContent==="Escuchando…"){arranco=false;intentos=0;setTimeout(uno,250)}};
+   if(/^Escucho/.test(st.textContent)){arranco=false;intentos=0;setTimeout(uno,250)}};
   try{r.start()}catch(x){if(intentos<5)setTimeout(uno,350);else stop()}}
  uno()}
-function stop(){live=false;mic.setAttribute("aria-pressed","false");mic.setAttribute("aria-label","Hablar con Peter");if(scr.classList.contains("listening"))mode();try{rec&&rec.abort()}catch(x){}}
-mic.onclick=function(){if(live){stop();stopSpeech();mode();return}
+function stop(){live=false;dBuf="";clearTimeout(dT);mic.setAttribute("aria-pressed","false");mic.setAttribute("aria-label","Hablar con Peter");if(scr.classList.contains("listening"))mode();try{rec&&rec.abort()}catch(x){}
+ try{if(DICT&&DICT.active())DICT.stop().catch(function(){})}catch(x){}}
+/* Dictado de Claude: dentro de claude.ai el micrófono del navegador está bloqueado; Claude escucha y le pasa el texto a Peter.
+   Peter responde solo cuando la persona deja de hablar un momentico (o toca otra vez el micrófono). */
+var DICT=null,dBuf="",dT=null;
+try{if(window.claude&&claude.use)claude.use("dictation").then(function(d){if(!d)return;DICT=d;
+ d.onPartial(function(e){if(live&&e.text)said.textContent=(dBuf+" "+e.text).trim()});
+ d.onFinal(function(e){if(!live)return;dBuf+=e.text;said.textContent=dBuf.trim();clearTimeout(dT);dT=setTimeout(dFin,1800)});
+ d.onState(function(e){if(e.state==="listening"&&live)mode("listen","Escuchando…");if(e.state==="idle")dCerrar(e.reason)})},function(){})}catch(x){}
+var DERR={not_granted:"No hay permiso para el micrófono. Tóquelo otra vez y elija «Permitir», o escríbale a Peter.",dismissed:"Para hablarle a Peter, toque el micrófono y elija «Permitir».",unavailable:"El dictado no está disponible en este celular. Escríbale a Peter.",rate_limited:"El micrófono está ocupado. Intente otra vez en un momento.",upstream_error:"No pude escucharle bien. Intente otra vez o escríbale a Peter."};
+function dCerrar(reason){if(!live)return;clearTimeout(dT);var t=dBuf.trim();live=false;dBuf="";mic.setAttribute("aria-pressed","false");mic.setAttribute("aria-label","Hablar con Peter");
+ if(t){ask(t);return}mode();if(reason&&DERR[reason])said.textContent=DERR[reason]}
+function dFin(){clearTimeout(dT);if(!DICT)return;DICT.stop().then(function(){dCerrar()},function(){dCerrar()})}
+mic.onclick=function(){
+ if(DICT){if(live){dFin();return}
+  stopSpeech();live=true;dBuf="";mic.setAttribute("aria-pressed","true");mic.setAttribute("aria-label","Dejar de hablar");mode("listen","Abriendo micrófono…");
+  DICT.start({language:"es"}).catch(function(e){var c=e&&e.code;if(c==="stopped")return;live=true;dCerrar(DERR[c]?c:"upstream_error")});return}
+ if(live){stop();stopSpeech();mode();return}
  live=true;mic.setAttribute("aria-pressed","true");mic.setAttribute("aria-label","Dejar de hablar");
  /* Si Peter estaba hablando, se calla y se espera un momentico antes de abrir el micrófono */
  var hablaba=false;try{hablaba=speechSynthesis.speaking}catch(x){}
@@ -689,19 +766,37 @@ $("form").onsubmit=function(e){e.preventDefault();sendMsg()};
 /* Entry: the app opens on the logo alone; Peter appears after a tap on the logo or a valid number/clave.
    Demo only: nothing is checked against a server and nothing is stored. */
 var introTpl=$("intro").cloneNode(true),inside=false;
+function saludo(){var C=window.mareClips;if(!C||!C.listo()){say(HELLO);return}
+ var visto=false;try{visto=!!localStorage.getItem("mare-peter-visto");localStorage.setItem("mare-peter-visto","1")}catch(x){}
+ /* al entrar, siempre la bienvenida de Peter a MARE; "toque el micrófono" solo la primera vez */
+ clipSay(visto?["P-01"]:["P-01","P-07"])}
 function enter(){if(inside)return;inside=true;try{window.mareMusica&&window.mareMusica.play()}catch(x){}var e=$("intro");e.classList.add("out");
+ if(window.mareClips)mareClips.desbloquear();
  try{if("speechSynthesis" in window){var w=new SpeechSynthesisUtterance(" ");w.volume=0;speechSynthesis.speak(w)}}catch(x){}
  scr.classList.remove("enter");void scr.offsetWidth;scr.classList.add("enter");
- setTimeout(function(){e.remove();scr.classList.remove("at-intro");if(window.mareBoca)mareBoca.saludar();say(HELLO)},650)}
+ setTimeout(function(){e.remove();scr.classList.remove("at-intro");if(window.mareBoca)mareBoca.saludar();saludo()},650)}
 function wireIntro(){var tap=$("tap"),f=$("login"),c=$("clave"),err=$("err");
  tap.onclick=enter;
  c.oninput=function(){c.value=c.value.replace(/\D/g,"");err.textContent=""};
  f.onsubmit=function(e){e.preventDefault();var v=c.value;
   if(/^3\d{9}$/.test(v)||/^\d{4,6}$/.test(v)){phone=/^3\d{9}$/.test(v)?v:"";enter()}
   else{err.textContent=v.length>6?"Revise el celular: son 10 números y empieza por 3.":"Escriba su celular de 10 números o su clave de 4 a 6 números."}}}
-$("replay").onclick=function(){stop();stopSpeech();mode();inside=false;
+var saliendo=false;
+$("replay").onclick=function(ev){
+ if(!saliendo&&inside&&ev&&ev.isTrusted&&window.mareClips&&mareClips.listo()){saliendo=true;stop();closeShop();
+  clipSay(porHora("F-02","F-01","F-03")).then(function(r){if(!saliendo||!inside)return;if(r==="voz")setTimeout(function(){if(saliendo&&inside){saliendo=false;salir()}},2600);else{saliendo=false;salir()}});return}
+ saliendo=false;salir()};
+/* despedida por inactividad (mare-idle.js): Peter se despide en video y vuelve a la entrada */
+var despIdle=false;
+window.mareDespedida=function(){if(!inside)return Promise.resolve();despIdle=true;stop();closeShop();
+ /* mientras llega el clip F-06 (gracias por elegirnos, hasta mañana) se usan F-04 + F-03 */
+ return clipSay(window.mareClips&&mareClips.tiene&&mareClips.tiene("F-06")?["F-06"]:["F-04","F-03"]).then(function(r){if(!despIdle||!inside)return;
+  if(r==="voz")return new Promise(function(ok){setTimeout(function(){if(despIdle&&inside){despIdle=false;salir()}ok()},2600)});
+  if(r==="parado"){despIdle=false;return}despIdle=false;salir()})};
+window.mareCancelarDespedida=function(){if(!despIdle)return;despIdle=false;stopSpeech();mode()};
+function salir(){despIdle=false;stop();stopSpeech();mode();inside=false;
  said.textContent=HELLO;said.className="said";you.hidden=true;files=[];txt.value="";grow();warn("");refresh();S={kb:null,i:0,tk:null,done:false,flow:null};cart={};phone="";billId="";billF="Todas";INV=JSON.parse(JSON.stringify(INV0));SP={f:[null,null,null],read:null,tipo:"Techo",bat:false};spMsg="";closeShop();
- scr.classList.add("at-intro");scr.insertBefore(introTpl.cloneNode(true),scr.querySelector(".hero"));wireIntro()};
+ scr.classList.add("at-intro");scr.insertBefore(introTpl.cloneNode(true),scr.querySelector(".hero"));wireIntro()}
 
 /* Billing: identify with cédula/NIT, then balance, invoices and requests. EXAMPLE data: MARE has no billing system connected yet. */
 var billId="",billF="Todas";
@@ -751,7 +846,7 @@ function renderBill(){view="bill";setHead("Facturación",billId?"Cliente "+billI
   var sm=c.querySelector("small");sm.textContent="Emitida "+fdate(x[1]);sm.appendChild(document.createElement("br"));sm.appendChild(document.createTextNode((x[4]==="pag"?"Plazo hasta ":x[4]==="venc"?"Venció ":"Vence ")+fdate(x[5])));
   var ia=c.querySelector(".ia");
   if(x[4]!=="pag"){var pg=document.createElement("button");pg.type="button";pg.className="pri";pg.textContent="Pagar";pg.onclick=function(){openPay(x)};ia.appendChild(pg);var p=document.createElement("button");p.type="button";p.textContent="Reportar pago";p.onclick=function(){toPeter("Reportar pago de la factura "+x[0],"Con gusto, Don. Toque el clip y adjunte la foto o el PDF del comprobante de la factura "+x[0]+". Facturación lo revisa y le confirma.","fact")};ia.appendChild(p)}
-  var cp=document.createElement("button");cp.type="button";cp.textContent="Pedir copia";cp.onclick=function(){toPeter("Copia de la factura "+x[0],"Listo, Don. Pedí la copia de la factura "+x[0]+". Le llega en PDF por WhatsApp, de 5 de la mañana a 8 de la noche.")};ia.appendChild(cp);
+  var cp=document.createElement("button");cp.type="button";cp.textContent="Pedir copia";cp.onclick=function(){toPeter("Copia de la factura "+x[0],"Listo, Don. Pedí la copia de la factura "+x[0]+". Le llega en PDF por WhatsApp, de 7 de la mañana a 6 de la tarde.")};ia.appendChild(cp);
   box.appendChild(c)})}
 
 /* Payment methods: shows how to pay; the app does not take payments or card data. Account data pending from MARE. */
@@ -881,14 +976,34 @@ function cartItems(){return Object.keys(cart).map(function(k){return cart[k]})}
 function renderQuote(){var it=cartItems(),n=it.reduce(function(a,b){return a+b.q},0),s=$("q-sum");
  s.innerHTML="";s.appendChild(document.createTextNode(it.length?it.length+(it.length===1?" producto":" productos")+" · "+n+(n===1?" unidad":" unidades"):"Su cotización está vacía"));
  var sm=document.createElement("small");sm.textContent=it.length?"Un asesor responde en menos de 2 horas":"Agregue productos para cotizar";s.appendChild(sm);$("q-send").disabled=!it.length}
-function openShop(){comQ="";stopSpeech();mode();$("shop").hidden=false;scr.classList.add("shop-open");renderLines();renderQuote();$("shop-back").focus()}
+function openShop(){areaCot="Área comercial";comQ="";stopSpeech();mode();$("shop").hidden=false;scr.classList.add("shop-open");renderLines();renderQuote();$("shop-back").focus()}
 function closeShop(){$("shop").hidden=true;$("shop").classList.remove("bill","solarp");scr.classList.remove("shop-open")}
 $("shop-back").onclick=function(){comQ="";if(view==="prods")renderLines();else if(view==="pay"||view==="paying"||view==="paid")renderBill();else if(view==="solar"||view==="reading")renderGrid();else if(view==="solarres")renderSolar();else closeShop()};
+/* Cotización: se envía de verdad al chat del equipo MARE (área de la tienda) con el celular del ganadero.
+   Si no tenemos celular, Peter lo pide y la cotización sale cuando la persona lo escribe. */
+var areaCot="Área comercial",cotPend=null;
+function celBonito(p){return p.replace(/(\d{3})(\d{3})(\d{4})/,"$1 $2 $3")}
+function enviarCot(c){var M=window.mareMensajes,txt="Cotización desde la app ("+c.area+"):\n"+c.lista.map(function(x){return "• "+x}).join("\n")+"\nCelular: "+celBonito(phone);
+ if(M&&M.listo())return M.enviar(c.area,txt);return Promise.resolve(false)}
+function cotGracias(ok){var r="Su cotización ya está con el asesor. Le responde al "+celBonito(phone)+" y también aquí, en Mensajes con MARE.";
+ if(!ok)r="Anoté su cotización y su celular "+celBonito(phone)+". Un asesor de MARE lo contacta en menos de 2 horas, de 7 de la mañana a 6 de la tarde.";
+ if(window.mareClips&&mareClips.listo())clipSay("Q-03");else say(r)}
 $("q-send").onclick=function(){var it=cartItems();if(!it.length)return;closeShop();
- userSaid("Cotización: "+it.map(function(x){return x.q+" × "+x.n}).join(", "));
- var who=phone?" La respuesta le llega al celular "+phone.replace(/(\d{3})(\d{3})(\d{4})/,"$1 $2 $3")+".":" Para responderle necesito su número de celular; escríbamelo, por favor.";
- S.flow=phone?null:"com";cart={};
- say("Listo, Don. Recibí su cotización de "+it.length+(it.length===1?" producto":" productos")+" y la paso al área comercial de MARE. Un asesor le responde en menos de 2 horas, de 5 de la mañana a 8 de la noche."+who)};
+ var lista=it.map(function(x){return x.q+" × "+x.n});
+ userSaid("Cotización: "+lista.join(", "));cart={};
+ pedirCot({area:areaCot,lista:lista})};
+/* Peter recibe la cotización en video (Q-01); si falta el celular lo pide (Q-02) */
+function pedirCot(c){cotPend=c;
+ if(phone){cotPend=null;S.flow=null;clipSay("Q-01").then(function(r){if(r!=="parado")enviarCot(c).then(cotGracias)});return}
+ S.flow="cel";clipSay(["Q-01","Q-02"])}
+/* El ganadero escribe su celular después de pedirlo */
+function tomarCel(q){var d=String(q).replace(/\D/g,""),m=d.match(/3\d{9}/);
+ if(!m){S.flow="cel";clipSay("Q-02","Son 10 números y empieza por 3.");return}
+ phone=m[0];var c=cotPend;cotPend=null;
+ if(c)enviarCot(c).then(cotGracias);else say("Gracias, Don. Guardé su celular "+celBonito(phone)+".")}
+/* Cuando el asesor responde en el chat, Peter avisa */
+addEventListener("mare-respuesta",function(){if(!inside||scr.classList.contains("shop-open"))return;
+ if(window.mareClips&&mareClips.tocando())return;clipSay("D-06")});
 $("b-com").onclick=openShop;
 /* Equipment pages: milking equipment and solar energy. EXAMPLE items; price confirmed by the adviser. */
 var S_="#0B2A6B";
@@ -1000,7 +1115,9 @@ function renderSolarRes(){view="solarres";var box=$("prods");box.innerHTML="";
  r.querySelector(".bar i").style.width=pct+"%";var st=r.querySelectorAll("strong");st[0].textContent=cop(Math.round(save));st[1].textContent=cop(Math.round(y25));
  r.lastChild.textContent=(/subsidio/.test(R.est||"")?"Usted tiene subsidio, por eso paga menos por kWh y el retorno es más largo. Un asesor revisa con el operador cómo queda su subsidio. ":"")+"Calculado con su tarifa actual, "+h.toString().replace(".",",")+" horas de sol al día en "+SP.dep+" y un alza de la energía del 4 % al año.";box.appendChild(r);
  var bt=document.createElement("div");bt.className="okbtns";bt.innerHTML='<button type="button">Enviar a un asesor de MARE</button><button type="button" class="sec">Cambiar recibos</button>';
- bt.children[0].onclick=function(){toPeter("Proyecto solar: "+kwp.toFixed(2).replace(".",",")+" kWp en "+SP.mun+" ("+SP.dep+"), 3 recibos adjuntos","Listo, Don. Le paso su proyecto solar de "+kwp.toFixed(2).replace(".",",")+" kilovatios al área comercial de MARE, con sus 3 recibos. Un asesor lo llama para coordinar la visita técnica y confirmar el precio.")};
+ bt.children[0].onclick=function(){var k=kwp.toFixed(2).replace(".",",");closeShop();
+  userSaid("Proyecto solar: "+k+" kWp en "+SP.mun+" ("+SP.dep+"), 3 recibos adjuntos");
+  pedirCot({area:"Energía solar",lista:["Proyecto solar de "+k+" kWp en "+SP.mun+" ("+SP.dep+")","3 recibos de energía cargados en la app","Coordinar visita técnica y confirmar precio"]})};
  bt.children[1].onclick=function(){renderSolar();$("prods").scrollTop=0};box.appendChild(bt)}
 function renderGrid(){view="grid";$("shop").classList.remove("solarp");var d=EQ[eqMode],box=$("prods");setHead(d.t,d.items.length+" productos de ejemplo");box.innerHTML="";
  if(eqMode==="sol"){var bn=document.createElement("div");bn.className="sp-banner";bn.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="36" cy="11" r="7" fill="#F7941D"/><path d="M6 40l6-20h26l-6 20z" fill="#fff" opacity=".95"/><path d="M10 27h26M8 34h26M20 20l-6 20M29 20l-6 20" stroke="#0038A8" stroke-width="1.6"/></svg><div><b>Tu proyecto solar</b><small>Envíe sus 3 últimas facturas de energía y le cotizamos todo, con su retorno.</small></div><button type="button">Empezar</button>';
@@ -1020,9 +1137,13 @@ function renderGrid(){view="grid";$("shop").classList.remove("solarp");var d=EQ[
    g.appendChild(c)});
   if(!n){var e=document.createElement("p");e.className="gempty";e.textContent="No encontramos ese producto. Pruebe con otra palabra o pregúntele a Peter.";g.appendChild(e)}}
  inp.oninput=function(){eqQ=inp.value;fill()};fill()}
-function openEq(m){eqMode=m;eqChip="Todos";eqQ="";stopSpeech();mode();$("shop").hidden=false;scr.classList.add("shop-open");renderGrid();renderQuote();$("prods").scrollTop=0;$("shop-back").focus()}
+function openEq(m){areaCot=m==="sol"?"Energía solar":"Equipos de ordeño";eqMode=m;eqChip="Todos";eqQ="";stopSpeech();mode();$("shop").hidden=false;scr.classList.add("shop-open");renderGrid();renderQuote();$("prods").scrollTop=0;$("shop-back").focus()}
 $("b-ord").onclick=function(){openEq("ord")};
 $("b-sol").onclick=function(){openEq("sol")};
+/* Primera vez en cada área: Peter la presenta en video y luego se abre. Si la persona toca el botón otra vez, se abre ya. */
+(function(){var vistos={};[["b-fact","A-03"],["b-com","A-11"],["b-ord","A-12"],["b-sol","A-13"]].forEach(function(x){var b=$(x[0]),abrir=b.onclick;
+ b.onclick=function(){var C=window.mareClips;if(vistos[x[1]]||!C||!C.listo()){stopSpeech();abrir();return}vistos[x[1]]=1;
+  clipSay(x[1]).then(function(r){if(r==="fin")abrir()})}})})();
 
 /* Moving farm background: muted loop; the still photo stays when motion is reduced, data saver is on or the signal is slow */
 (function(){var v=$("farm"),c=navigator.connection||{},slow=c.saveData||/(^|-)2g$/.test(c.effectiveType||""),calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1030,16 +1151,18 @@ $("b-sol").onclick=function(){openEq("sol")};
  function go(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
  v.preload="auto";v.load();go();document.addEventListener("visibilitychange",function(){if(document.hidden)v.pause();else go()})})();
 wireIntro();
+addEventListener("offline",function(){if(inside&&!scr.classList.contains("shop-open")&&window.mareClips&&mareClips.listo()&&!mareClips.tocando())clipSay("E-03")});
 (function tick(){var d=new Date(),c=$("clock");if(c)c.textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");setTimeout(tick,15000)})();
 </script>
 
 <script src="buzon.js" data-app="Mare Peter" data-host="#screen" data-wait="#intro" data-fab="no" data-top="120" data-right="12" defer></script>
 <script src="pagos.js" data-app="MARE" data-host="#screen" data-wait="#intro" data-fab="no" data-top="244" data-right="12" data-bg="#0038A8" data-card="#0B2A6B" data-accent="#00B33C" data-ink="#FFFFFF" data-on-accent="#FFFFFF" defer></script>
-<script src="mare-chat.js" data-host="#screen" data-wait="#intro" data-top="54" data-align-top=".ptitle" data-hide=".shop-open" data-right="12" defer></script>
-<script src="mare-idle.js?v=2" defer></script>
+<script src="mare-chat.js?v=3" data-host="#screen" data-wait="#intro" data-top="54" data-align-top=".ptitle" data-hide=".shop-open" data-right="12" defer></script>
+<script src="mare-idle.js?v=3" defer></script>
 <script src="mare-musica.js" defer></script>
 <script src="mare-saber.js?v=1" defer></script>
 <script src="mare-boca.js?v=7" defer></script>
+<script src="mare-clips.js?v=25" defer></script>
 <script>/* Peter hasta la cintura (foto nueva) con su parpadeo */
 addEventListener("DOMContentLoaded",function(){var b=document.querySelector(".head .base"),l=document.getElementById("lids");if(!b)return;b.src="peter/c-hablando.webp";if(l){l.src="peter/lids-hablando.png";l.classList.add("full")}});</script>
 <style>@font-face{font-family:"Baloo 2";src:url(fonts/baloo2-700.woff2) format("woff2");font-weight:700;font-display:swap}
@@ -1048,4 +1171,17 @@ addEventListener("DOMContentLoaded",function(){var b=document.querySelector(".he
 .head .lids.full{left:0!important;top:0!important;width:100%!important;height:100%!important}</style>
 <script>/* Foto del campo detras de toda la pantalla, para que el dialogo quede transparente */
 addEventListener("DOMContentLoaded",function(){var s=document.getElementById("screen"),h=s&&s.querySelector(".hero");if(!h)return;var b=getComputedStyle(h).backgroundImage;if(b&&b!=="none"){s.style.backgroundImage=b;s.classList.add("farmbg")}});</script>
+<script>
+/* Peter termina de hablar: 1 segundo después se ocultan su texto y el mensaje de la persona.
+   Vuelven a salir apenas Peter habla, piensa o escucha, o cuando aparece un texto nuevo. */
+(function(){var scr=document.getElementById("screen"),said=document.getElementById("said");if(!scr||!said)return;
+ var t=null,ocupado=function(){return /talking|listening|thinking/.test(scr.className)};
+ function mostrar(){clearTimeout(t);if(scr.classList.contains("callado"))scr.classList.remove("callado")}
+ function ocultarLuego(ms){clearTimeout(t);t=setTimeout(function(){if(!ocupado()&&!scr.classList.contains("callado"))scr.classList.add("callado")},ms)}
+ var antes=ocupado();
+ new MutationObserver(function(){var ahora=ocupado();if(ahora)mostrar();else if(antes)ocultarLuego(1000);antes=ahora}).observe(scr,{attributes:true,attributeFilter:["class"]});
+ /* un texto nuevo sin voz (por ejemplo un aviso) se deja 6 segundos */
+ new MutationObserver(function(){mostrar();if(!ocupado())ocultarLuego(6000)}).observe(said,{childList:true,characterData:true,subtree:true});
+})();
+</script>
 </body></html>

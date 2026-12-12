@@ -18,6 +18,7 @@ Abra `index.html` en el navegador. Para publicarla gratis: en GitHub, **Settings
 - Productos, facturas, precios y la lectura de recibos son **de ejemplo**.
 - Los pagos son **simulados**: no se cobra dinero ni se piden datos de banco.
 - No está conectada a WhatsApp, inventario ni facturación.
+- En esta versión de GitHub las cotizaciones no llegan al chat del asesor: eso solo funciona en la versión de Claude.
 - El video de fondo tiene la marca de agua de la herramienta que lo generó: reemplazarlo por una versión con licencia comercial antes de uso público.
 - Peter no diagnostica animales ni recomienda medicamentos: remite al veterinario.
 
@@ -26,4 +27,6 @@ Abra `index.html` en el navegador. Para publicarla gratis: en GitHub, **Settings
 |---|---|
 | `index.html` | La app completa (imágenes incluidas dentro del archivo) |
 | `granja.mp4`, `granja.webm` | Video de fondo de la finca |
+| `video/*.mp4` | Clips de Peter (saludos, áreas, cotización, fallas paso a paso, despedida) |
+| `mare-clips.js` | Reproduce los clips de Peter sin fondo sobre la finca |
 | `docs/peter-oficial.png` | Imagen oficial de Peter |
