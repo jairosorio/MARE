@@ -83,6 +83,7 @@
     'T0-1': "Cuénteme, Don, ¿qué le está pasando a su equipo de ordeño? Por ejemplo: el vacío está bajo o sube y baja, los pulsadores suenan raro, las pezoneras se caen, el ordeño está lento, la leche sale con mala calidad, el robot muestra una alarma, o el motor no arranca. Dígame cuál se parece a lo suyo.",
     'T0-2': "Perdone, Don, no le entendí bien la falla. ¿Me la cuenta con otras palabras? Por ejemplo: se caen las pezoneras, o el vacío está bajo.",
     'T0-3': "Esa falla es mejor que la revise un técnico de MARE. Le paso su caso a un asesor y lo llaman de siete de la mañana a seis de la tarde.",
+    'Q-04': "Listo, Don, ya tengo su solicitud. Toque el botón verde de WhatsApp que está a la izquierda y envíela al asesor de MARE. Él la tramita y le da pronta respuesta, de siete de la mañana a seis de la tarde.",
     'T-7-2': "Paso dos: ¿el interruptor o el térmico de la caja eléctrica está caído? Puede subirlo una sola vez. Si vuelve a caerse, no insista.",
     'Q-01': 'Listo. Recibí su cotización y se la paso a un asesor de MARE. Le responde en menos de dos horas, de siete de la mañana a seis de la tarde.',
     'Q-02': 'Para responderle, necesito su número de celular. Escríbamelo aquí abajo, por favor.',

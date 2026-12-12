@@ -711,7 +711,7 @@ function ask(q){q=q.trim();if(!q)return;userSaid(q);closeMenu();var s=nm(q);mode
  var k=match(s);if(k){S.t0=0;S.t0txt=[];start(k);return}
  if(cl&&S.t0){S.t0txt=(S.t0txt||[]).concat(q);
   if(S.t0===1){S.t0=2;clipSay("T0-2");return}
-  S.t0=0;clipSay("T0-3");casoT0(S.t0txt);return}
+  S.t0=0;clipSay(window.MARE_WA&&!(window.mareMensajes&&mareMensajes.listo())?["T0-3","Q-04"]:"T0-3");casoT0(S.t0txt);return}
  if(cl&&/problema|falla|dano|danad|averi|no (funciona|sirve|prende|arranca|ordena)|se (dano|daño|varo)|varad|el equipo|ordeno|ordenador|maquina/.test(s)){S.t0=1;S.t0txt=[q];clipSay("T0-1");return}
  if(window.mareClips&&mareClips.listo()){clipSay("C-01","Por ejemplo: no coge vacío, se caen las pezoneras, el pulsador suena raro o el ordeño tarda mucho.");return}
  say("Cuénteme qué le pasa al equipo, Don. Por ejemplo: no coge vacío, se caen las pezoneras, el pulsador suena raro o el ordeño tarda mucho.")},450)}
@@ -1020,7 +1020,7 @@ $("q-send").onclick=function(){var it=cartItems();if(!it.length)return;closeShop
  pedirCot({area:areaCot,lista:lista})};
 /* Peter recibe la cotización en video (Q-01); si falta el celular lo pide (Q-02) */
 function pedirCot(c){cotPend=c;
- if(window.MARE_WA&&!(window.mareMensajes&&mareMensajes.listo())){cotPend=null;S.flow=null;clipSay("Q-01");MARE_WA.cot(c);return}
+ if(window.MARE_WA&&!(window.mareMensajes&&mareMensajes.listo())){cotPend=null;S.flow=null;MARE_WA.cot(c);clipSay("Q-04");return}
  if(phone){cotPend=null;S.flow=null;clipSay("Q-01").then(function(r){if(r!=="parado")enviarCot(c).then(cotGracias)});return}
  S.flow="cel";clipSay(["Q-01","Q-02"])}
 /* El ganadero escribe su celular después de pedirlo */
@@ -1189,7 +1189,7 @@ addEventListener("offline",function(){if(inside&&!scr.classList.contains("shop-o
 <script src="mare-musica.js" defer></script>
 <script src="mare-saber.js?v=1" defer></script>
 <script src="mare-boca.js?v=7" defer></script>
-<script src="mare-clips.js?v=27" defer></script>
+<script src="mare-clips.js?v=28" defer></script>
 <script>/* Peter hasta la cintura (foto nueva) con su parpadeo */
 addEventListener("DOMContentLoaded",function(){var b=document.querySelector(".head .base"),l=document.getElementById("lids");if(!b)return;b.src="peter/c-hablando.webp";if(l){l.src="peter/lids-hablando.png";l.classList.add("full")}});</script>
 <style>@font-face{font-family:"Baloo 2";src:url(fonts/baloo2-700.woff2) format("woff2");font-weight:700;font-display:swap}
