@@ -22,7 +22,7 @@
 #said,#you{transition:opacity .45s ease}
 .callado #said,.callado #you{opacity:0!important;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.thinking .state{animation:none}}</style>
-<style id="wa-css">#wa-cot{position:fixed;left:10px;top:50%;z-index:9999;animation:waIn .35s ease-out}
+<style id="wa-css">#wa-cot{position:fixed;right:12px;top:50%;z-index:9999;animation:waIn .35s ease-out}
 #wa-cot a{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#25D366;box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 3px #fff}
 #wa-cot a svg{width:28px;height:28px;fill:#fff}
 @keyframes waIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}</style>
@@ -39,7 +39,7 @@ window.MARE_WA={num:"573166447302",
   document.body.appendChild(d);this.t=setTimeout(function(){self.quitar()},180000);
   (function pos(){if(!d.isConnected)return;var y=document.getElementById("you"),r=y&&!y.hidden?y.getBoundingClientRect():null;
    if(!r||!r.height){var z=document.getElementById("said");r=z?z.getBoundingClientRect():null}
-   if(r&&r.height){d.style.top=Math.round(r.top+Math.min(r.height,60)/2-24)+"px"}requestAnimationFrame(pos)})()}};
+   if(r&&r.height){d.style.top=Math.round(r.top-58)+"px"}requestAnimationFrame(pos)})()}};
 </script>
 </head><body>
 <title>Mare Peter</title>
