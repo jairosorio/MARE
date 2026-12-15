@@ -688,7 +688,9 @@ function casoT0(t){var txt="Falla en equipo de ordeño que Peter no reconoció. 
 function resolve(){if(!S.kb){say("Todavía no tenemos un problema abierto. Cuénteme qué le pasa al equipo.");return}S.done=true;buildMenu();
  if(window.mareClips&&mareClips.listo()){clipSay("C-10","Cierro el caso. Si vuelve a pasar, aquí estoy.");return}
  say("Qué bueno que quedó resuelto, Don. Cierro el caso. Si vuelve a pasar, aquí estoy.")}
-function ask(q){q=q.trim();if(!q)return;userSaid(q);closeMenu();var s=nm(q);mode("think","Peter está pensando…");
+/* El dictado del celular oye mal algunas palabras del ordeño: se corrigen antes de mostrarlas y de que Peter las lea */
+function corregirDictado(q){return q.replace(/\b(p[ae]r?s[oó]ner|pens[oó]ner|pas[oó]ner|pes[oó]ner|pez[oó]ner)a(s?)\b/gi,function(m,a,pl){var w="pezonera"+pl;return /^[A-ZÁÉÍÓÚ]/.test(m)?"P"+w.slice(1):w})}
+function ask(q){q=corregirDictado(q.trim());if(!q)return;userSaid(q);closeMenu();var s=nm(q);mode("think","Peter está pensando…");
  setTimeout(function(){
  if(S.flow==="cel"){S.flow=null;tomarCel(q);return}
  if(S.flow){var f=S.flow;S.flow=null;
