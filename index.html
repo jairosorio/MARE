@@ -151,6 +151,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline
 .bags .bag{flex-direction:column;justify-content:flex-start;align-items:center;gap:4px;padding:6px 5px 7px;border-radius:16px;font:800 11.5px/1.15 var(--f-body);text-align:center;color:#fff;border:0;
  background:radial-gradient(120% 90% at 30% 15%,#2F6BEA 0%,#0038A8 55%,#002577 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.25),0 6px 12px -4px rgba(0,40,120,.55);transition:transform .12s}
 .bags .bag:hover{border:0;filter:brightness(1.08)}
+.bags .bag.armada{animation:armada 1.1s ease-in-out infinite;outline:3px solid #FFD200;outline-offset:2px}
+@keyframes armada{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.bags .bag.armada{animation:none}}
 .bags .bag:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.25),0 3px 6px -3px rgba(0,40,120,.55)}
 .bags .bag .ib{display:block;width:100%;max-width:62px;aspect-ratio:1;border-radius:12px;background:#fff;padding:3px;box-shadow:inset 0 2px 3px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.35)}
 .bags .bag .ib img{display:block;width:100%;height:100%;object-fit:contain;border-radius:9px}
@@ -821,7 +824,7 @@ window.mareDespedida=function(){if(!inside)return Promise.resolve();despIdle=tru
   if(r==="parado"){despIdle=false;return}despIdle=false;salir()})};
 window.mareCancelarDespedida=function(){if(!despIdle)return;despIdle=false;stopSpeech();mode()};
 function salir(){if(window.MARE_WA)MARE_WA.quitar();despIdle=false;stop();stopSpeech();mode();inside=false;
- said.textContent=HELLO;said.className="said";you.hidden=true;files=[];txt.value="";grow();warn("");refresh();S={kb:null,i:0,tk:null,done:false,flow:null,t0:0,t0txt:[]};cart={};cotPend=null;areaCot="Área comercial";phone="";billId="";billF="Todas";INV=JSON.parse(JSON.stringify(INV0));SP={f:[null,null,null],read:null,tipo:"Techo",bat:false};spMsg="";closeShop();
+ if(window.mareDesarmar)mareDesarmar();said.textContent=HELLO;said.className="said";you.hidden=true;files=[];txt.value="";grow();warn("");refresh();S={kb:null,i:0,tk:null,done:false,flow:null,t0:0,t0txt:[]};cart={};cotPend=null;areaCot="Área comercial";phone="";billId="";billF="Todas";INV=JSON.parse(JSON.stringify(INV0));SP={f:[null,null,null],read:null,tipo:"Techo",bat:false};spMsg="";closeShop();
  scr.classList.add("at-intro");scr.insertBefore(introTpl.cloneNode(true),scr.querySelector(".hero"));wireIntro()}
 
 /* Billing: identify with cédula/NIT, then balance, invoices and requests. EXAMPLE data: MARE has no billing system connected yet. */
@@ -1167,10 +1170,20 @@ function renderGrid(){view="grid";$("shop").classList.remove("solarp");var d=EQ[
 function openEq(m){areaCot=m==="sol"?"Energía solar":"Equipos de ordeño";eqMode=m;eqChip="Todos";eqQ="";stopSpeech();mode();$("shop").hidden=false;scr.classList.add("shop-open");renderGrid();renderQuote();$("prods").scrollTop=0;$("shop-back").focus()}
 $("b-ord").onclick=function(){openEq("ord")};
 $("b-sol").onclick=function(){openEq("sol")};
-/* Primera vez en cada área: Peter la presenta en video y luego se abre. Si la persona toca el botón otra vez, se abre ya. */
-(function(){var vistos={};[["b-fact","A-03"],["b-com","A-11"],["b-ord","A-12"],["b-sol","A-13"]].forEach(function(x){var b=$(x[0]),abrir=b.onclick;
- b.onclick=function(){var C=window.mareClips;if(vistos[x[1]]||!C||!C.listo()){stopSpeech();abrir();return}vistos[x[1]]=1;
-  clipSay(x[1]).then(function(r){if(r==="fin")abrir()})}})})();
+/* Áreas (Facturación, Comercial, Equipos de ordeño, Energía): el primer toque solo da la bienvenida de Peter;
+   se entra con el segundo toque en el mismo botón. Después de entrar una vez, un solo toque abre esa área. */
+(function(){var vistos={},armado=null,
+ respaldo={"A-03":"Con gusto le ayudo con su factura. Aquí puede ver lo que debe y pagar desde la app.",
+  "A-11":"Bienvenido al área comercial. Escoja una línea y le armo la cotización.",
+  "A-12":"Bienvenido a equipos de ordeño. Escoja lo que necesita y le armo la cotización.",
+  "A-13":"Bienvenido a energía solar. Aquí ve los equipos solares para su finca."};
+ function desarmar(){armado=null;document.querySelectorAll(".bags .bag.armada").forEach(function(b){b.classList.remove("armada")})}
+ window.mareDesarmar=desarmar;
+ [["b-fact","A-03"],["b-com","A-11"],["b-ord","A-12"],["b-sol","A-13"]].forEach(function(x){var b=$(x[0]),abrir=b.onclick;
+  b.onclick=function(){var C=window.mareClips;
+   if(vistos[x[1]]||armado===x[1]){vistos[x[1]]=1;desarmar();stopSpeech();abrir();return}
+   desarmar();armado=x[1];b.classList.add("armada");
+   if(C&&C.listo())clipSay(x[1]);else{stopSpeech();say(respaldo[x[1]])}}})})();
 
 /* Moving farm background: muted loop; the still photo stays when motion is reduced, data saver is on or the signal is slow */
 (function(){var v=$("farm"),c=navigator.connection||{},slow=c.saveData||/(^|-)2g$/.test(c.effectiveType||""),calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
