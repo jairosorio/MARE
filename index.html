@@ -689,7 +689,7 @@ function resolve(){if(!S.kb){say("Todavía no tenemos un problema abierto. Cuén
  if(window.mareClips&&mareClips.listo()){clipSay("C-10","Cierro el caso. Si vuelve a pasar, aquí estoy.");return}
  say("Qué bueno que quedó resuelto, Don. Cierro el caso. Si vuelve a pasar, aquí estoy.")}
 /* El dictado del celular oye mal algunas palabras del ordeño: se corrigen antes de mostrarlas y de que Peter las lea */
-function corregirDictado(q){return q.replace(/\b(p[ae]r?s[oó]ner|pens[oó]ner|pas[oó]ner|pes[oó]ner|pez[oó]ner)a(s?)\b/gi,function(m,a,pl){var w="pezonera"+pl;return /^[A-ZÁÉÍÓÚ]/.test(m)?"P"+w.slice(1):w})}
+function corregirDictado(q){return String(q).replace(/\b(?:p[ae]r?s[oó]n[ae]?|p[ae]rs[oó]n|pens(?:i)?[oó]n|pas[oó]n|pes[oó]n|pez[oó]n|pres[oó]n|pos[oó]n)(?:\s?)(?:er|ar)a(s?)\b|\bpersona\s+eras?\b/gi,function(m,pl){var w="pezonera"+(pl!==undefined?pl:(/s$/i.test(m)?"s":""));return /^[A-ZÁÉÍÓÚ]/.test(m)?"P"+w.slice(1):w})}
 function ask(q){q=corregirDictado(q.trim());if(!q)return;userSaid(q);closeMenu();var s=nm(q);mode("think","Peter está pensando…");
  setTimeout(function(){
  if(S.flow==="cel"){S.flow=null;tomarCel(q);return}
@@ -743,8 +743,8 @@ function stop(){live=false;dBuf="";clearTimeout(dT);mic.setAttribute("aria-press
    Peter responde solo cuando la persona deja de hablar un momentico (o toca otra vez el micrófono). */
 var DICT=null,dBuf="",dT=null;
 try{if(window.claude&&claude.use)claude.use("dictation").then(function(d){if(!d)return;DICT=d;
- d.onPartial(function(e){if(live&&e.text)said.textContent=(dBuf+" "+e.text).trim()});
- d.onFinal(function(e){if(!live)return;dBuf+=e.text;said.textContent=dBuf.trim();clearTimeout(dT);dT=setTimeout(dFin,1800)});
+ d.onPartial(function(e){if(live&&e.text)said.textContent=corregirDictado((dBuf+" "+e.text).trim())});
+ d.onFinal(function(e){if(!live)return;dBuf+=e.text;said.textContent=corregirDictado(dBuf.trim());clearTimeout(dT);dT=setTimeout(dFin,1800)});
  d.onState(function(e){if(e.state==="listening"&&live)mode("listen","Escuchando…");if(e.state==="idle")dCerrar(e.reason)})},function(){})}catch(x){}
 var DERR={not_granted:"No hay permiso para el micrófono. Tóquelo otra vez y elija «Permitir», o escríbale a Peter.",dismissed:"Para hablarle a Peter, toque el micrófono y elija «Permitir».",unavailable:"El dictado no está disponible en este celular. Escríbale a Peter.",rate_limited:"El micrófono está ocupado. Intente otra vez en un momento.",upstream_error:"No pude escucharle bien. Intente otra vez o escríbale a Peter."};
 function dCerrar(reason){if(!live)return;clearTimeout(dT);var t=dBuf.trim();live=false;dBuf="";mic.setAttribute("aria-pressed","false");mic.setAttribute("aria-label","Hablar con Peter");
