@@ -1191,7 +1191,7 @@ $("b-sol").onclick=function(){openEq("sol")};
 
 /* Moving farm background: muted loop; the still photo stays when motion is reduced, data saver is on or the signal is slow */
 (function(){var v=$("farm"),c=navigator.connection||{},slow=c.saveData||/(^|-)2g$/.test(c.effectiveType||""),calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(slow||calm)return;v.src=v.canPlayType('video/webm; codecs="vp9"')?"granja.webm":"granja.mp4";v.addEventListener("playing",function(){v.classList.add("on")});
+ if(slow||calm)return;v.src=v.canPlayType('video/webm; codecs="vp9"')?"granja2.webm":"granja2.mp4";v.addEventListener("playing",function(){v.classList.add("on")});
  function go(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
  v.preload="auto";v.load();go();document.addEventListener("visibilitychange",function(){if(document.hidden)v.pause();else go()})})();
 wireIntro();
